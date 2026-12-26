@@ -1,0 +1,6 @@
+{
+  "name": "assertyard",
+  "description": "The QA board of Assertyard",
+  "owner": { "name": "jmartinezfjr" },
+  "plugins": [{ "name": "qa", "source": "./qa-board", "description": "Skills for the work of a QA analyst" }]
+}

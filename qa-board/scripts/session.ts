@@ -1,0 +1,94 @@
+// The files of a test session. The skills run this, and a person can run it too.
+//   start  <folder> --product <name> --version <number> --base <branch> --branch <branch>
+//   check  <folder>             checks analysis.json and plan.json, and writes pages that a person can read
+//   result <folder> <scenario> <passed|remark|failed|blocked> --by <agent|person> [--evidence <file>]... [--note <text>]
+//   status <folder>             what was tested and what is missing
+import { execFileSync } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+
+import { analysisPage, analysisProblems, planPage, planProblems, resultProblems, statusOf, tasksOf, tasksPage, type Analysis, type Plan, type Result, type Session } from "../lib/session.ts";
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    product: { type: "string" }, version: { type: "string" }, base: { type: "string" }, branch: { type: "string" },
+    by: { type: "string" }, note: { type: "string" }, evidence: { type: "string", multiple: true, default: [] },
+  },
+});
+const [command, folder, scenario, outcome] = positionals;
+
+function stop(problems: string[]): never {
+  console.error(problems.map((problem) => `- ${problem}`).join("\n"));
+  process.exit(1);
+}
+if (!folder) stop(["Usage: session.ts <start|check|result|status> <folder> ..."]);
+
+const path = (file: string) => join(folder, file);
+function read<T>(file: string): T {
+  if (!existsSync(path(file))) stop([`${file} is not in ${folder}`]);
+  try {
+    return JSON.parse(readFileSync(path(file), "utf8"));
+  } catch (error) {
+    return stop([`${file} is not valid JSON: ${(error as Error).message}`]);
+  }
+}
+const readResults = (): Result[] =>
+  existsSync(path("results.jsonl")) ? readFileSync(path("results.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
+
+function changedFiles({ base, branch }: Session): string[] {
+  try {
+    // Three dots: only what the branch changed, not what arrived in the base after it.
+    return execFileSync("git", ["-c", "core.quotepath=off", "diff", "--name-only", `${base}...${branch}`, "--"], { encoding: "utf8" }).split("\n").filter(Boolean);
+  } catch {
+    return stop([`Git could not compare ${base} and ${branch}. Run this in the folder of the product, with both branches up to date`]);
+  }
+}
+
+if (command === "start") {
+  const { product, version, base, branch } = values;
+  if (!product || !version || !base || !branch) stop(["Give the product, the version, the base and the branch"]);
+  if (existsSync(path("session.json"))) stop([`${folder} already has a session. Continue it, or use another folder`]);
+  const session: Session = { product, version, base, branch, startedAt: new Date().toISOString() };
+  const files = changedFiles(session);
+  mkdirSync(path("evidence"), { recursive: true });
+  writeFileSync(path("session.json"), `${JSON.stringify(session, null, 2)}\n`);
+  writeFileSync(path("decisions.md"), "# Decisions\n\nWho decided what, when and why.\n");
+  console.log(`${files.length} changed files:\n${files.join("\n")}`);
+} else if (command === "check") {
+  const session = read<Session>("session.json");
+  const analysis = read<Analysis>("analysis.json");
+  const problems = analysisProblems(analysis, changedFiles(session));
+  if (problems.length) stop(problems);
+  writeFileSync(path("analysis.md"), analysisPage(session, analysis));
+  console.log(`analysis.md: ${analysis.impacts.length} impacts`);
+  if (existsSync(path("plan.json"))) {
+    const plan = read<Plan>("plan.json");
+    const wrong = planProblems(plan, analysis);
+    if (wrong.length) stop(wrong);
+    writeFileSync(path("plan.md"), planPage(session, plan));
+    writeFileSync(path("tasks.md"), tasksPage(tasksOf(session, analysis, plan)));
+    console.log(`plan.md: ${plan.scenarios.length} scenarios\ntasks.md: the tasks to create, after a person approves them`);
+  }
+} else if (command === "result") {
+  const result = { scenario, result: outcome, by: values.by, at: new Date().toISOString(), evidence: values.evidence, note: values.note } as Result;
+  const problems = resultProblems(result, read<Plan>("plan.json"), (file) => existsSync(path(file)));
+  if (problems.length) stop(problems);
+  // One line for each result, only added: two people can test at the same time and nothing is lost.
+  appendFileSync(path("results.jsonl"), `${JSON.stringify(result)}\n`);
+  console.log(`${scenario}: ${outcome}`);
+} else if (command === "status") {
+  const { product, version } = read<Session>("session.json");
+  console.log(`${product} ${version}`);
+  if (!existsSync(path("analysis.json"))) console.log("Next: analyse the branch");
+  else if (!existsSync(path("plan.json"))) console.log("Next: plan the tests");
+  else {
+    const { total, tested, results, missing } = statusOf(read<Plan>("plan.json"), readResults());
+    console.log(`${tested} of ${total} scenarios tested`);
+    for (const [name, ids] of Object.entries(results)) if (ids.length) console.log(`${name}: ${ids.join(", ")}`);
+    for (const { id, who, title } of missing) console.log(`missing, ${who}: ${id} ${title}`);
+  }
+} else {
+  stop(["Usage: session.ts <start|check|result|status> <folder> ..."]);
+}

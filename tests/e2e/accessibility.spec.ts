@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { TOPICS } from "@/components/practice/topics";
 import { expect, test } from "../support/fixtures";
 
-const PUBLIC = ["/", "/api-docs", "/practice", "/practice/sign-in", ...TOPICS.map(({ slug }) => `/practice/${slug}`)];
+const PUBLIC = ["/", "/api-docs", "/practice", "/practice/sign-in", ...TOPICS.map(({ slug }) => `/practice/${slug}`), "/qa-board", "/qa-board/analyse-branch"];
 const APP = ["/products", "/orders", "/orders/new", "/users"];
 
 async function expectAccessible(page: Page) {

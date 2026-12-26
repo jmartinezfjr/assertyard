@@ -210,3 +210,16 @@ progress { display: block; width: 100%; height: 14px; margin-top: 16px; accent-c
   .header nav svg { display: none; }
   .account { margin-left: auto; }
 }
+.topics.wide { grid-template-columns: 1fr; margin-top: 0; }
+.command { margin-bottom: 36px; }
+.command .pair { gap: 0 16px; }
+.command pre { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.command .buttons { align-items: center; margin-top: 16px; }
+.command .buttons p { margin: 0; font-weight: 650; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin-bottom: 20px; }
+@media (max-width: 860px) { .sides, .command .pair { grid-template-columns: 1fr; } }
+.skill h2 { margin-top: 32px; }
+.skill ul:not(.topics) { margin: 0; padding-left: 22px; }
+.skill .topics { margin-bottom: 0; }
+.skills { gap: 8px; }
+.skills a { line-height: 1.35; }

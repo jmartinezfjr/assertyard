@@ -36,6 +36,6 @@ export default defineConfig({
         command: `npm run start -- --port ${PORT}`,
         url: `${baseURL}/api/v1/health`,
         reuseExistingServer: false,
-        env: { RATE_LIMIT_PER_MINUTE: "100000", WORKSPACES_PER_HOUR: "100000", LOGINS_PER_MINUTE: "100000", OWNER_KEY: process.env.OWNER_KEY },
+        env: { RATE_LIMIT_PER_MINUTE: "100000", WORKSPACES_PER_HOUR: "100000", LOGINS_PER_MINUTE: "100000", OWNER_KEY: process.env.OWNER_KEY, QA_BOARD: "on" },
       },
 });
