@@ -2,9 +2,8 @@
 
 ## Next
 
-1. **Bug mode.** The pipeline turns on known defects, one at a time, and shows that the tests catch each one. This proves that the suite works, not only that it is green.
-2. **QA board.** A catalogue of skills for the work of a QA analyst, from the analysis of a branch to the final report. The defects of the bug mode measure how good each skill is.
-3. **Power BI.** One dashboard about the tests and one about product quality, from Azure Boards and the [test history](test-history.md).
+1. **QA board.** A catalogue of skills for the work of a QA analyst, from the analysis of a branch to the final report. The [known defects](test-strategy.md#do-the-tests-notice-a-bug) measure how good each skill is.
+2. **Power BI.** One dashboard about the tests and one about product quality, from Azure Boards and the [test history](test-history.md).
 
 ## Later
 

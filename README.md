@@ -28,12 +28,14 @@ Built by a QA engineer as a portfolio, and as a place where other testers can pr
 | End to end and accessibility | Playwright and axe | `tests/e2e` | every push |
 | Smoke | Playwright | `tests/smoke` | after every deploy |
 
+The pipeline also [breaks one rule at a time](docs/test-strategy.md#do-the-tests-notice-a-bug) to prove that the tests notice.
+
 The reasoning behind them is in [docs/test-strategy.md](docs/test-strategy.md).
 
 ```text
 lint + types ─┐
 unit ─────────┼─► API ─────────┐
-integration ──┘   end to end ──┴─► public report
+integration ──┘   end to end ──┴─► one known defect at a time ─► public report
 
 merge to main ─► Vercel deploys ─► smoke test on the live site ─► release
 
