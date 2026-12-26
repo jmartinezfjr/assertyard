@@ -5,7 +5,8 @@ import { health } from "@/contracts";
 test.setTimeout(90_000);
 
 test("the new version is live and its database answers", async ({ request }) => {
-  const expected = process.env.EXPECTED_VERSION?.slice(0, 7);
+  // Empty when the test is started by hand: then any version is fine.
+  const expected = process.env.EXPECTED_VERSION?.slice(0, 7) || undefined;
   await expect
     .poll(
       async () => {
