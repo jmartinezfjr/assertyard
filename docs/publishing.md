@@ -4,7 +4,7 @@
 |---|---|---|
 | GitHub | Code, pipeline, report | Public repository. Protect `main`: require a pull request and the checks `Lint and types`, `Unit`, `Integration`, `API`, `End to end` |
 | GitHub Pages | Public test report | Settings > Pages > Source: GitHub Actions. Then create the variable `PAGES_ENABLED` with the value `true` |
-| Neon | Postgres | One project. Use the pooled connection string |
+| Neon | Postgres | One project in AWS São Paulo, the region where `vercel.json` runs the app. Use the pooled connection string |
 | Vercel | Hosting | Import the repository. Add the variables below for Production only |
 
 ## Variables in Vercel
@@ -23,3 +23,16 @@
 `PRODUCTION_URL` is the address of the live site. The smoke test runs only when it exists.
 
 Every deploy applies new files from `db/migrations` before the build.
+
+## Your own copy
+
+A fork gets the code. It does not get settings, variables or data, so each copy has its own accounts and its own passwords.
+
+1. Fork the repository. Keep it public, so that Actions and Pages are free.
+2. Set the Pages source and `PAGES_ENABLED`, enable the workflows in the Actions tab, and run **CI** on `main`.
+3. Protect `main`. The checks appear in the list only after the first run.
+4. Create the Neon project, then the Vercel project with the variables above.
+5. Set `PRODUCTION_URL`, without a slash at the end, and run **Smoke**.
+6. In the README, change the address of the test report to your own. It has a line of its own, so later changes rarely conflict with it.
+
+To get later changes, use **Sync fork**. If the protection of `main` blocks it, open a pull request from the original `main` and finish it with a merge commit. A squash causes conflicts the next time.
