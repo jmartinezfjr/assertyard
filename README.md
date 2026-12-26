@@ -1,6 +1,6 @@
 # Assertyard
 
-[![CI](https://github.com/jmartinezfjr/assertyard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jmartinezfjr/assertyard/actions/workflows/ci.yml) · [Latest test report](https://jmartinezfjr.github.io/assertyard/)
+[![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml) · [Test report](../../deployments/github-pages)
 
 A web app and API built to be tested, with automated tests at every level and a pipeline that runs them on every change.
 
