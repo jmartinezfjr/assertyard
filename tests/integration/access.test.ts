@@ -41,10 +41,25 @@ describe("sessions", () => {
 
   it("block an account from one place after ten wrong passwords", async () => {
     const { admin } = await signedInAdmin();
-    for (let i = 0; i < 10; i++) expect(await logIn(db, admin.email, "wrong", "attacker")).toBeNull();
-    await expect(logIn(db, admin.email, "wrong", "attacker")).rejects.toMatchObject({ status: 429 });
+    const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
+    const from = (place: string, password: string, now = start) => logIn(db, admin.email, password, place, now);
+    for (let i = 0; i < 10; i++) expect(await from("attacker", "wrong")).toBeNull();
+
+    // The right password gets the same answer, so guessing on tells the attacker nothing.
+    await expect(from("attacker", "wrong")).rejects.toMatchObject({ status: 429 });
+    await expect(from("attacker", admin.password)).rejects.toMatchObject({ status: 429, extra: { headers: { "Retry-After": "900" } } });
+
     // The real user, somewhere else, is not affected.
-    expect(await logIn(db, admin.email, admin.password, "home")).not.toBeNull();
+    expect(await from("home", admin.password)).not.toBeNull();
+    // The block ends by itself.
+    expect(await from("attacker", admin.password, start + 15 * MINUTE)).not.toBeNull();
+  });
+
+  it("do not count right passwords as failed attempts", async () => {
+    const { admin } = await signedInAdmin();
+    const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
+    for (let i = 0; i < 9; i++) expect(await logIn(db, admin.email, "wrong", "home", start)).toBeNull();
+    for (let i = 0; i < 3; i++) expect(await logIn(db, admin.email, admin.password, "home", start)).not.toBeNull();
   });
 });
 
