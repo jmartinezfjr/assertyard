@@ -86,7 +86,7 @@ table{border-collapse:collapse;width:100%;margin-bottom:28px}
 th,td{padding:12px 16px 12px 0;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 th:first-child{text-align:left}
 h2{font-size:26px;line-height:1.15;letter-spacing:-.015em;margin:44px 0 12px}
-.defects th,.defects td{text-align:left;vertical-align:top}.defects td:last-child{min-width:210px}
+.defects{table-layout:fixed;min-width:560px}.defects th,.defects td{text-align:left;vertical-align:top;overflow-wrap:anywhere}
 summary{cursor:pointer}ul{margin:4px 0 12px;padding-left:20px}.bad{color:light-dark(#b4231c,#ff968c)}
 </style>
 </head>
