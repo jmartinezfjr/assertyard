@@ -1,0 +1,3 @@
+run_id,attempt,level,file,test,result,milliseconds,retries
+52010878063,1,Smoke,tests/smoke/smoke.spec.ts,the new version is live and its database answers,passed,618,0
+52010878063,1,Smoke,tests/smoke/smoke.spec.ts,a visitor can get in and see products,passed,2817,0
