@@ -1,9 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { connect, migrate, type Db } from "@/server/db";
 import { ensureOwner } from "@/server/owner";
+import { verifyPassword } from "@/server/password";
 import { enterAsGuest, findUser, logIn, logOut } from "@/server/sessions";
 import { changeUser, createUser, listUsers } from "@/server/users";
 import { createWorkspace, deleteExpired } from "@/server/workspaces";
+
+// The real functions still run. This only counts how many times they are called.
+vi.mock("@/server/password", { spy: true });
 
 let db: Db;
 beforeAll(async () => {
@@ -55,11 +59,30 @@ describe("sessions", () => {
     expect(await from("attacker", admin.password, start + 15 * MINUTE)).not.toBeNull();
   });
 
-  it("do not count right passwords as failed attempts", async () => {
+  it("check at most ten passwords that arrive at the same time", async () => {
     const { admin } = await signedInAdmin();
     const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
-    for (let i = 0; i < 9; i++) expect(await logIn(db, admin.email, "wrong", "home", start)).toBeNull();
-    for (let i = 0; i < 3; i++) expect(await logIn(db, admin.email, admin.password, "home", start)).not.toBeNull();
+    const attempt = (password: string) => logIn(db, admin.email, password, "attacker", start);
+    vi.mocked(verifyPassword).mockClear();
+    const results = await Promise.allSettled(Array.from({ length: 20 }, () => attempt("wrong")));
+    // The answers are not enough: an attempt can be refused after its password was checked.
+    expect(verifyPassword).toHaveBeenCalledTimes(10);
+    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(10);
+    await expect(attempt(admin.password)).rejects.toMatchObject({ status: 429 });
+  });
+
+  it("start the count again after the right password", async () => {
+    const { admin } = await signedInAdmin();
+    const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
+    const from = (place: string, password: string) => logIn(db, admin.email, password, place, start);
+    for (let round = 0; round < 2; round++) {
+      for (let i = 0; i < 9; i++) expect(await from("home", "wrong")).toBeNull();
+      for (let i = 0; i < 12; i++) expect(await from("home", admin.password)).not.toBeNull();
+    }
+    // Only in that place: whoever is guessing somewhere else gets no new attempts.
+    for (let i = 0; i < 10; i++) expect(await from("attacker", "wrong")).toBeNull();
+    expect(await from("home", admin.password)).not.toBeNull();
+    await expect(from("attacker", admin.password)).rejects.toMatchObject({ status: 429 });
   });
 });
 
