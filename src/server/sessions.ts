@@ -1,6 +1,6 @@
 import type { User } from "@/contracts";
 import type { Db } from "./db";
-import { enforceLimit } from "./rate-limit";
+import { checkLimit, enforceLimit } from "./rate-limit";
 import { hashPassword, randomToken, sha256, verifyPassword } from "./password";
 import { createWorkspace, WORKSPACE_HOURS } from "./workspaces";
 
@@ -15,6 +15,7 @@ export interface CurrentUser extends User {
 const HOUR = 3_600_000;
 const SESSION_HOURS = 24;
 const RENEW_AFTER = 5 * 60_000;
+const FAILED_LOGINS = { name: "failed-logins", max: 10, windowSeconds: 900 };
 
 const iso = (time: number) => new Date(time).toISOString();
 
@@ -43,11 +44,14 @@ async function findAccount(db: Db, email: string, now: number) {
 /** Returns null when the email or the password is wrong. `from` identifies who is trying. */
 export async function logIn(db: Db, email: string, password: string, from = "local", now = Date.now()) {
   const address = email.toLowerCase();
+  const attempt = sha256(`${from} ${address}`);
+  // Checked before the password: once blocked, even the right one is refused.
+  await checkLimit(db, FAILED_LOGINS, attempt, now);
   const account = await findAccount(db, address, now);
   const valid = await verifyPassword(password, account?.hash ?? (await (decoy ??= hashPassword("decoy"))));
   if (account && valid) return startSession(db, account.user, false, now);
   // Only failures count, so testing the same account many times is fine.
-  await enforceLimit(db, { name: "failed-logins", max: 10, windowSeconds: 900 }, sha256(`${from} ${address}`), now);
+  await enforceLimit(db, FAILED_LOGINS, attempt, now);
   return null;
 }
 
