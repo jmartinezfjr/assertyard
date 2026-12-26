@@ -1,5 +1,7 @@
 # Assertyard
 
+[![CI](https://github.com/jmartinezfjr/assertyard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jmartinezfjr/assertyard/actions/workflows/ci.yml) · [Latest test report](https://jmartinezfjr.github.io/assertyard/)
+
 A web app and API built to be tested, with automated tests at every level and a pipeline that runs them on every change.
 
 Built by a QA engineer as a portfolio, and as a place where other testers can practise. Visitors need no account: each one gets separate sample data that is deleted two hours after the last use.
