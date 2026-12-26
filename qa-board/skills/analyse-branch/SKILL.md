@@ -42,12 +42,12 @@ One high risk was easy to miss: the smoke test reads the expected commit from a 
 
 ## Rules of the team
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/rules.md"`
+**Before step 1, read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`.** Its rules apply to every step. If you cannot read it, stop and say so.
 
 ## Steps
 
 1. If a skill named `product-$product` exists, load it. It has the rules, the screens and the past bugs of the product.
-2. The session folder is `qa-sessions/$product-$version`. Start it:
+2. Go to the root of the product's repository, and stay there for every command. The session folder is `qa-sessions/$product-$version`. Start it:
 
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" start "qa-sessions/$product-$version" --product "$product" --version "$version" --base "$base" --branch "$branch"
@@ -55,7 +55,7 @@ One high risk was easy to miss: the smoke test reads the expected commit from a 
 
    It prints the changed files. If the session exists, read its files and continue from there.
 3. Read the difference of every changed file: `git diff $base...$branch -- <file>`. Then look for who uses what changed, because the risk is often in a file that did not change.
-4. Find the backlog items in the messages of the commits (`git log $base..$branch`), such as `AB#123`. Read the items if you have access. If you do not, write that in `notChecked`.
+4. Find the backlog items in the messages of the commits (`git log $base..$branch`), such as `AB#123`. An item can also be only in the changelog or in the known bugs of the product, so look there too. Read the items if you have access. If you do not, write that in `notChecked`.
 5. For each impact, ask what a person who uses the product could notice. Look at:
    - business rules, limits and calculations
    - permissions, and data of one customer that another one could see
@@ -84,7 +84,7 @@ One high risk was easy to miss: the smoke test reads the expected commit from a 
    }
    ```
 
-   `because` has only changed files. `risk` is high, medium or low. Leave `item` out when the impact comes from no item.
+   `title` becomes the name of a task, so write only the title there. Without access to the backlog, use the title from the commit, the changelog or the known bugs. `because` has only changed files. `risk` is high, medium or low. Leave `item` out when the impact comes from no item.
 7. Check it, and correct what it reports. Every changed file must be behind an impact or be ignored with a reason:
 
    ```bash

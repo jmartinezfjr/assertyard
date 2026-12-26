@@ -1,6 +1,6 @@
 {
   "name": "qa",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Skills for the work of a QA analyst, from the analysis of a branch to what was learned.",
   "author": { "name": "jmartinezfjr", "url": "https://github.com/jmartinezfjr" },
   "repository": "https://github.com/jmartinezfjr/assertyard",

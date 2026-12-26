@@ -1,3 +1,4 @@
+import { findSensitive, isText } from "./document.ts";
 import type { Shape } from "./shape.ts";
 import { shapeProblems } from "./shape.ts";
 import { table } from "./table.ts";
@@ -55,6 +56,8 @@ export interface Plan {
   scenarios: Scenario[];
   /** Items that need no test of their own. */
   skipped: { item: number; reason: string }[];
+  /** What no document answers. A person who knows the rule decides. */
+  questions?: string[];
 }
 
 export const RESULTS = ["passed", "remark", "failed", "blocked"] as const;
@@ -85,6 +88,7 @@ const PLAN: Shape = {
     },
   },
   skipped: { list: { item: "number", reason: "text" } },
+  questions: "texts?",
 };
 
 const repeated = (ids: string[]) => [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))].map((id) => `${id} is used more than once`);
@@ -124,16 +128,20 @@ export function planProblems(value: unknown, { impacts, items }: Analysis): stri
   ];
 }
 
-export function resultProblems(result: Result, plan: Plan, fileExists: (file: string) => boolean): string[] {
+/** `readFile` returns null when the file does not exist. */
+export function resultProblems(result: Result, plan: Plan, readFile: (file: string) => string | null): string[] {
   const { scenario, evidence, note } = result;
   const outside = (file: string) => /^([a-z]:|[\\/])|(^|[\\/])\.\.([\\/]|$)/i.test(file);
+  const files = evidence.map((file) => ({ file, text: outside(file) ? null : readFile(file) }));
   return [
     ...(plan.scenarios.some(({ id }) => id === scenario) ? [] : [`The plan has no scenario ${scenario}`]),
     ...(RESULTS.includes(result.result) ? [] : [`The result must be one of: ${RESULTS.join(", ")}`]),
     ...(["agent", "person"].includes(result.by) ? [] : ["Say who tested: agent or person"]),
     ...(result.result !== "passed" && !note ? [`A result "${result.result}" needs a note that explains it`] : []),
     ...(result.result !== "blocked" && !evidence.length ? ["A result needs evidence. Without it, nobody can check the test"] : []),
-    ...evidence.filter((file) => outside(file) || !fileExists(file)).map((file) => `The evidence ${file} is not in the session folder`),
+    ...files.filter(({ text }) => text === null).map(({ file }) => `The evidence ${file} is not in the session folder`),
+    ...files.flatMap(({ file, text }) => (text && isText(file) ? findSensitive(text).map(({ line, kind }) => `${file}:${line} has private data: ${kind}. Remove it first`) : [])),
+    ...findSensitive(note ?? "").map(({ kind }) => `The note has private data: ${kind}. Remove it first`),
   ];
 }
 
@@ -147,7 +155,9 @@ export interface Task {
 
 /** Tests of an item go inside that item. The other ones go inside one item for the version, one task for each module. */
 export function tasksOf({ version }: Session, { items }: Analysis, { scenarios }: Plan): Task[] {
-  const parent = `Release testing: version ${version}`;
+  // A fix can be tested before it has a version. Then there is no release to write notes for.
+  const release = /^v?\d+(\.\d+)+/.test(version);
+  const parent = release ? `Release testing: version ${version}` : `Testing: ${version}`;
   const ofVersion = scenarios.filter(({ item }) => !item);
   const modules = [...new Set(ofVersion.map(({ module }) => module))];
   return [
@@ -156,7 +166,7 @@ export function tasksOf({ version }: Session, { items }: Analysis, { scenarios }
       const own = ofVersion.filter((scenario) => scenario.module === module);
       return { parent, title: `Test ${module}`, related: [...new Set(own.flatMap(({ related = [] }) => related))], scenarios: own.map(({ id }) => id) };
     }),
-    { parent, title: "Write the release notes and attach the final report", related: [], scenarios: [] },
+    ...(release ? [{ parent, title: "Write the release notes and attach the final report", related: [], scenarios: [] }] : []),
   ].filter((task) => task.scenarios.length || typeof task.parent === "string");
 }
 
@@ -193,7 +203,7 @@ ${ignored.length ? table(["File", "Reason"], ignored.map(({ file, reason }) => [
 ${notChecked.length ? notChecked.map((text) => `- ${text}`).join("\n") : "Nothing was left out."}
 `;
 
-export const planPage = ({ product, version }: Session, { before, scenarios, skipped }: Plan) => `# Test plan of ${product} ${version}
+export const planPage = ({ product, version }: Session, { before, scenarios, skipped, questions = [] }: Plan) => `# Test plan of ${product} ${version}
 
 ${scenarios.length} scenarios: ${scenarios.filter(({ who }) => who === "agent").length} for the agent and ${scenarios.filter(({ who }) => who === "person").length} for the person.
 
@@ -209,6 +219,10 @@ ${(["person", "agent"] as const)
 ## Items with no test of their own
 
 ${skipped.length ? skipped.map(({ item, reason }) => `- ${item}: ${reason}`).join("\n") : "None."}
+
+## Questions for a person
+
+${questions.length ? questions.map((text) => `- ${text}`).join("\n") : "None."}
 `;
 
 export const tasksPage = (tasks: Task[]) => `# Tasks to create

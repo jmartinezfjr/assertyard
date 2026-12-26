@@ -22,6 +22,7 @@ Every skill follows these rules. Change them here, and all the skills use the ne
 
 ## Writing
 
-- Write for somebody who was not in the conversation. Use the language that the person uses.
+- Write for somebody who was not in the conversation.
+- Answer in the language that the person uses. Write the files of a session in English, because the titles of their pages are in English.
 - Start with what matters most: what failed, what is at risk, what is missing.
 - A document is about the product and its tests, not about the tools that helped to write it.

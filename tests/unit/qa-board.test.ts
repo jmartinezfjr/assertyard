@@ -21,11 +21,13 @@ describe("skills of the QA board", () => {
     expect(description).toMatch(/\b(Use|Load) /);
   });
 
-  test.each(folders.filter((folder) => !isProduct(folder)))("%s has every section of the page and loads the rules of the team", (folder) => {
+  test.each(folders.filter((folder) => !isProduct(folder)))("%s has every section of the page and reads the rules of the team", (folder) => {
     const skill = parseSkill(folder, read(folder));
     expect(skill.example).not.toBe("EXAMPLE");
     expect(skill.useWhen.length * skill.needs.length * skill.delivers.length).toBeGreaterThan(0);
-    expect(read(folder)).toContain('!`cat "${CLAUDE_PLUGIN_ROOT}/rules.md"`');
+    expect(read(folder)).toContain("read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`");
+    // Not every conversation runs a command inside a skill. The rules would arrive as a command and could be skipped.
+    expect(read(folder)).not.toContain("!`");
   });
 
   test("a skill with a missing part is refused, and the message names it", () => {
@@ -120,14 +122,34 @@ describe("test session", () => {
     ]);
   });
 
+  test("a change with no version number has no release task", () => {
+    const tasks = tasksOf({ version: "login-limit" } as Session, analysis, plan);
+    expect(tasks.map(({ parent, title }) => [parent, title])).toEqual([[7, "Test: New discount"], ["Testing: login-limit", "Test Orders"]]);
+  });
+
+  test("a question that no document answers is in the plan", () => {
+    const asked = { ...plan, questions: ["S1: does the discount end at midnight?"] };
+    expect(planProblems(asked, analysis)).toEqual([]);
+    expect(planPage({ product: "x", version: "1.0.0" } as Session, asked)).toContain("## Questions for a person\n\n- S1: does the discount");
+  });
+
+  test("evidence and notes with private data are refused, and the message gives the line and not the value", () => {
+    const result: Result = { scenario: "S1", result: "remark", by: "agent", at: "", evidence: ["evidence/log.txt"], note: "Slow" };
+    const log = "All passed\nRUN C:/Users/ana/project";
+    expect(resultProblems(result, plan, () => log)).toEqual(["evidence/log.txt:2 has private data: local path. Remove it first"]);
+    expect(resultProblems({ ...result, note: "Sent to ana.silva@company.com.br" }, plan, () => "")).toEqual(["The note has private data: email. Remove it first"]);
+    // The content of a picture is not text.
+    expect(resultProblems({ ...result, evidence: ["evidence/a.png"] }, plan, () => log)).toEqual([]);
+  });
+
   test("a result needs evidence inside the folder, and a note when it did not pass", () => {
     const result: Result = { scenario: "S1", result: "passed", by: "agent", at: "", evidence: ["evidence/a.png"] };
-    expect(resultProblems(result, plan, () => true)).toEqual([]);
-    expect(resultProblems({ ...result, evidence: [] }, plan, () => true)).toHaveLength(1);
-    expect(resultProblems(result, plan, () => false)).toHaveLength(1);
-    for (const file of ["../a.png", "C:/a.png", "/a.png"]) expect(resultProblems({ ...result, evidence: [file] }, plan, () => true)).toHaveLength(1);
-    expect(resultProblems({ ...result, result: "failed" }, plan, () => true)).toEqual(['A result "failed" needs a note that explains it']);
-    expect(resultProblems({ ...result, result: "blocked", evidence: [], note: "No access" }, plan, () => true)).toEqual([]);
+    expect(resultProblems(result, plan, () => "")).toEqual([]);
+    expect(resultProblems({ ...result, evidence: [] }, plan, () => "")).toHaveLength(1);
+    expect(resultProblems(result, plan, () => null)).toHaveLength(1);
+    for (const file of ["../a.png", "C:/a.png", "/a.png"]) expect(resultProblems({ ...result, evidence: [file] }, plan, () => "")).toHaveLength(1);
+    expect(resultProblems({ ...result, result: "failed" }, plan, () => "")).toEqual(['A result "failed" needs a note that explains it']);
+    expect(resultProblems({ ...result, result: "blocked", evidence: [], note: "No access" }, plan, () => "")).toEqual([]);
   });
 
   test("the last result counts, and the status says what is missing and for whom", () => {

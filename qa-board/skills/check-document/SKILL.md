@@ -35,7 +35,7 @@ The output of a lint check was going to be used as evidence. The skill refused i
 
 ## Rules of the team
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/rules.md"`
+**Before step 1, read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`.** Its rules apply to every step. If you cannot read it, stop and say so.
 
 ## Steps
 
