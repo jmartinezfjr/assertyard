@@ -39,20 +39,19 @@ One of them came from a real bug. The right password was accepted after ten fail
 
 ## Rules of the team
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/rules.md"`
+**Before step 1, read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`.** Its rules apply to every step. If you cannot read it, stop and say so.
 
 ## Steps
 
-1. The knowledge of a product is a skill named `product-$product`, next to this one: `${CLAUDE_PLUGIN_ROOT}/skills/product-$product`. Read all its files, if it exists.
+1. The knowledge of a product is a skill named `product-$product`, next to this one: `${CLAUDE_PLUGIN_ROOT}/skills/product-$product`. Read all its files, if it exists. If the plugin folder is an installed copy, not a Git folder, change nothing in it, because the next update removes the change. Write in the repository of the plugin, and ask for its folder when you do not know it.
 2. Read the source. From documentation, take what helps to test: rules and limits, screens and how to reach them, routines, permissions. From a session, take the bugs, the remarks and the decisions.
-3. Compare. A fact is new, changed, confirmed or in conflict. When the source and the product disagree, show both. Do not choose one.
+3. Compare. A fact is new, changed, confirmed or in conflict. When the source and the product disagree, show both. Do not choose one. A bug that is still open is also a fact: write that it is open.
 4. **Show the list and wait for approval.** Leave out what belongs to only one version, and anything that the rules do not allow in a document.
-5. Write what was approved, one row for each fact, in the file of its subject: `rules.md`, `screens.md`, `routines.md` or `bugs.md`.
+5. Write what was approved, one row for each fact, in the file of its subject. The source must be something that the team can open: a file of the product or a backlog item, not a session folder. The files are `rules.md`, `screens.md`, `routines.md` or `bugs.md`.
 
    | Fact | Source | Checked |
    |---|---|---|
    | What is true, in one sentence | Page, file or item that proves it | 2026-12-31 |
 
    For a confirmed fact, change only the date. For a new product, also create its `SKILL.md`, with `product-assertyard` as the model.
-6. Check it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-knowledge.ts" "${CLAUDE_PLUGIN_ROOT}/skills/product-$product"`.
-7. If the plugin folder is an installed copy, not a Git folder, tell the person that the change must go to the repository of the plugin, or the next update removes it.
+6. Check it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-knowledge.ts" "<folder of the product skill>"`.

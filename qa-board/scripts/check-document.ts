@@ -2,10 +2,9 @@
 //   node check-document.ts <file>...
 import { readFileSync } from "node:fs";
 
-import { findSensitive } from "../lib/document.ts";
+import { findSensitive, isText } from "../lib/document.ts";
 
 const files = process.argv.slice(2);
-const isText = (file: string) => /\.(md|html?|txt|csv|json|jsonl|xml|ya?ml|log)$/i.test(file);
 if (!files.length || !files.every(isText)) {
   console.error("Give one or more text files. For a PDF, check the file that it was made from");
   process.exit(2);

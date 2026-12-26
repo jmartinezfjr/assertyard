@@ -40,7 +40,7 @@ const readResults = (): Result[] =>
 function changedFiles({ base, branch }: Session): string[] {
   try {
     // Three dots: only what the branch changed, not what arrived in the base after it.
-    return execFileSync("git", ["-c", "core.quotepath=off", "diff", "--name-only", `${base}...${branch}`, "--"], { encoding: "utf8" }).split("\n").filter(Boolean);
+    return execFileSync("git", ["-c", "core.quotepath=off", "diff", "--name-only", `${base}...${branch}`, "--"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).split("\n").filter(Boolean);
   } catch {
     return stop([`Git could not compare ${base} and ${branch}. Run this in the folder of the product, with both branches up to date`]);
   }
@@ -73,7 +73,7 @@ if (command === "start") {
   }
 } else if (command === "result") {
   const result = { scenario, result: outcome, by: values.by, at: new Date().toISOString(), evidence: values.evidence, note: values.note } as Result;
-  const problems = resultProblems(result, read<Plan>("plan.json"), (file) => existsSync(path(file)));
+  const problems = resultProblems(result, read<Plan>("plan.json"), (file) => (existsSync(path(file)) ? readFileSync(path(file), "utf8") : null));
   if (problems.length) stop(problems);
   // One line for each result, only added: two people can test at the same time and nothing is lost.
   appendFileSync(path("results.jsonl"), `${JSON.stringify(result)}\n`);

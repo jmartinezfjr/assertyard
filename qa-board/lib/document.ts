@@ -3,6 +3,8 @@ export interface Finding {
   kind: "local path" | "email" | "password or token" | "personal document";
 }
 
+export const isText = (file: string) => /\.(md|html?|txt|csv|json|jsonl|xml|ya?ml|log|sql|sh|ps1|[cm]?[jt]s)$/i.test(file);
+
 const ANY_CASE = "gi";
 const PATTERNS: [Finding["kind"], RegExp][] = [
   ["local path", /(?<![a-z])[a-z]:[\\/](?![\\/])[^\s"'<>|)]+/gi],

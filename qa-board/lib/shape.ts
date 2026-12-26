@@ -1,5 +1,5 @@
 /** The skills write JSON, so each file is checked before anything uses it. No dependency: the plugin runs without npm install. */
-type Kind = "text" | "text?" | "number" | "number?" | "texts" | "numbers?" | readonly string[] | { list: Shape };
+type Kind = "text" | "text?" | "number" | "number?" | "texts" | "texts?" | "numbers?" | readonly string[] | { list: Shape };
 export interface Shape {
   [field: string]: Kind;
 }

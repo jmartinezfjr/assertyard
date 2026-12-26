@@ -54,11 +54,13 @@ The work of a version lives in `qa-sessions/<product>-<version>`, so another con
 - an impact that points to a file that did not change, or that has no scenario
 - a backlog item with no test of its own and no reason for that
 
+It also refuses a result with no evidence, or with a local path, an email or a password in the evidence.
+
 ## Add a skill
 
 1. Copy the folder of a skill and keep the same sections. The page is made from them.
 2. Choose its stage: analyse, plan, prepare, test, report, release or learn.
-3. Keep the line that loads [rules.md](rules.md). The rules of the team are only there.
+3. Keep the line that tells the agent to read [rules.md](rules.md). The rules of the team are only there.
 4. Run `npm run test:unit`. It names what is missing.
 
 ## Known limits
