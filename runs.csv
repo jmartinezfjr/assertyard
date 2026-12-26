@@ -32,3 +32,4 @@ run_id,attempt,workflow,event,branch,commit,result,started_at,seconds
 52025637423,1,Smoke,deployment_status,main,5b33ba6,success,2026-12-26T23:34:19Z,41
 52025589659,1,CI,push,main,5b33ba6,success,2026-12-26T23:33:54Z,483
 52027539689,1,CI,pull_request,fix/simultaneous-sign-ins,00459fc,failure,2026-12-26T23:51:33Z,43
+52027945207,1,CI,pull_request,fix/simultaneous-sign-ins,ce410a6,success,2026-12-26T23:55:16Z,141
