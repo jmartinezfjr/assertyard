@@ -21,6 +21,8 @@ export interface Run {
   updated_at: string;
 }
 
+export type SuiteResult = VitestResult | PlaywrightResult;
+
 interface VitestResult {
   startTime: number;
   testResults: { name: string; assertionResults: { ancestorTitles: string[]; title: string; status: string; duration?: number | null }[] }[];
@@ -58,19 +60,20 @@ export function runRow(run: Run): RunRow {
   };
 }
 
-export function testRows(run: Run, suite: string, result: VitestResult | PlaywrightResult): TestRow[] {
-  const isPlaywright = "suites" in result;
+export function testRows(run: Run, suite: string, result: SuiteResult): TestRow[] {
   // Repeating only the failed jobs keeps the old results of the others. They are already in the history.
-  const startedAt = isPlaywright ? Date.parse(result.stats.startTime) : result.startTime;
+  const startedAt = "suites" in result ? Date.parse(result.stats.startTime) : result.startTime;
   if (startedAt < Date.parse(run.run_started_at)) return [];
 
   const level = LEVELS[suite];
   if (!level) throw new Error(`Unknown suite: ${suite}`);
-  const tests = isPlaywright ? result.suites.flatMap((file) => playwrightTests(file, [])) : vitestTests(result);
-  return tests.map((test) => ({ run_id: run.id, attempt: run.run_attempt, level, ...test }));
+  return testsOf(result).map((test) => ({ run_id: run.id, attempt: run.run_attempt, level, ...test }));
 }
 
 type Test = Omit<TestRow, "run_id" | "attempt" | "level">;
+
+export const testsOf = (result: SuiteResult): Test[] =>
+  "suites" in result ? result.suites.flatMap((file) => playwrightTests(file, [])) : vitestTests(result);
 
 function vitestTests({ testResults }: VitestResult): Test[] {
   return testResults.flatMap(({ name, assertionResults }) =>
