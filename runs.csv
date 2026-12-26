@@ -31,3 +31,4 @@ run_id,attempt,workflow,event,branch,commit,result,started_at,seconds
 52025153435,1,CI,pull_request,fix/qa-board-first-use,5001c06,success,2026-12-26T23:30:12Z,154
 52025637423,1,Smoke,deployment_status,main,5b33ba6,success,2026-12-26T23:34:19Z,41
 52025589659,1,CI,push,main,5b33ba6,success,2026-12-26T23:33:54Z,483
+52027539689,1,CI,pull_request,fix/simultaneous-sign-ins,00459fc,failure,2026-12-26T23:51:33Z,43
