@@ -254,3 +254,128 @@ run_id,attempt,level,file,test,result,milliseconds,retries
 51872612568,1,End to end,tests/e2e/sign-in.spec.ts,the owner's page exists only at its secret address,passed,525,0
 51872612568,1,End to end,tests/e2e/users.spec.ts,"an admin gives access, changes the role and takes it away",passed,1813,0
 51872612568,1,End to end,tests/e2e/users.spec.ts,an admin cannot change their own access,passed,660,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > accepts priceCents = 1,passed,3,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > accepts priceCents = 1000000,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > accepts stock = 0,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > accepts stock = 9999,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > accepts name = ""a""",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > accepts name = ""aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa""",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > accepts sku = ""ABC""",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > accepts sku = ""AAAAAAAAAAAAAAAAAAAA""",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = 0,passed,1,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = 1000001,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = 10.5,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = null,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > rejects stock = -1,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > rejects stock = 10000,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > rejects name = """"",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > rejects name = "" """,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > rejects name = undefined,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > rejects name = ""aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa""",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > rejects sku = ""AB""",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > rejects sku = ""AAAAAAAAAAAAAAAAAAAAA""",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > rejects sku = ""key-001""",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > rejects category = ""Food""",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product rules > names every wrong field at once, including unknown ones",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,product rules > removes spaces around the name,passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,product query > fills in the defaults,passed,1,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product query > rejects {""page"":""0""}",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product query > rejects {""page"":""abc""}",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product query > rejects {""pageSize"":""51""}",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product query > rejects {""sort"":""color""}",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product query > rejects {""category"":""Food""}",passed,0,0
+51872762655,1,Unit,src/contracts/index.test.ts,"product query > rejects {""color"":""red""}",passed,0,0
+51872762655,1,Unit,src/contracts/openapi.test.ts,documents exactly the endpoints that exist,passed,5,0
+51872762655,1,Unit,src/contracts/openapi.test.ts,describes the product body with its limits,passed,23,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""19.99"" as 1999 cents",passed,2,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""0.01"" as 1 cents",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""5"" as 500 cents",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""5.5"" as 550 cents",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""10000.00"" as 1000000 cents",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > reads "" 12.30 "" as 1230 cents",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""0"" as 0 cents",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > rejects """"",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""abc""",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""-10""",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1.999""",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1,50""",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1e3""",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > rejects "".5""",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""5.""",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""$5""",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1 000""",passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,showing prices > groups thousands and always shows two decimals,passed,0,0
+51872762655,1,Unit,src/lib/money.test.ts,showing prices > gives back the same value after a round trip through the form,passed,1,0
+51872762655,1,Unit,src/lib/pricing.test.ts,adds up price times quantity,passed,2,0
+51872762655,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 49999 cents gets 0 off,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 50000 cents gets 2500 off,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 99999 cents gets 5000 off,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 100000 cents gets 10000 off,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,coupons > SAVE10 needs a subtotal of $100,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,coupons > NOPE does not exist,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,coupons > save10 does not exist,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,coupons > toString does not exist,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,coupons > __proto__ does not exist,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,coupons > 20000 cents with coupon SAVE10 gets 10%,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,coupons > 60000 cents with coupon null gets 5%,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,coupons > 60000 cents with coupon SAVE10 gets 10%,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,coupons > 60000 cents with coupon FREESHIP gets 5%,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,coupons > 100000 cents with coupon SAVE10 gets 10%,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,shipping > 19999 cents with coupon null pays 1500,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,shipping > 20000 cents with coupon null pays 0,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,shipping > 20000 cents with coupon SAVE10 pays 1500,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,shipping > 100 cents with coupon FREESHIP pays 0,passed,0,0
+51872762655,1,Unit,src/lib/pricing.test.ts,"charges tax on goods and shipping, after the discount, rounding half a cent up",passed,1,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > pending to approved,passed,3,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > pending to rejected,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > pending to cancelled,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > pending to shipped,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > approved to approved,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > approved to rejected,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > approved to cancelled,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > approved to shipped,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > rejected to approved,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > rejected to rejected,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > rejected to cancelled,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > rejected to shipped,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > cancelled to approved,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > cancelled to rejected,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > cancelled to cancelled,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > cancelled to shipped,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > shipped to approved,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > shipped to rejected,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > shipped to cancelled,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > shipped to shipped,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,order steps > depend on who is asking,passed,3,0
+51872762655,1,Unit,src/lib/rules.test.ts,changing a user > is allowed while another admin remains,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,changing a user > cannot leave the workspace without an active admin,passed,0,0
+51872762655,1,Unit,src/lib/rules.test.ts,"changing a user > cannot change your own access or the owner's, but names are free",passed,1,0
+51872762655,1,Unit,src/server/security.test.ts,passwords > accepts only the right password,passed,155,0
+51872762655,1,Unit,src/server/security.test.ts,"passwords > never stores the password, and salts each hash",passed,37,0
+51872762655,1,Unit,src/server/security.test.ts,passwords > rejects a damaged hash instead of crashing,passed,0,0
+51872762655,1,Unit,src/server/security.test.ts,session cookie > cannot be read by scripts and is sent only over HTTPS when the site uses it,passed,15,0
+51872762655,1,Unit,src/server/security.test.ts,searches for % and _ as normal characters,passed,0,0
+51872762655,1,Integration,tests/integration/access.test.ts,"sessions > start, identify the user and end",passed,145,0
+51872762655,1,Integration,tests/integration/access.test.ts,sessions > store neither the token nor the password,passed,84,0
+51872762655,1,Integration,tests/integration/access.test.ts,sessions > block an account from one place after ten wrong passwords,passed,516,0
+51872762655,1,Integration,tests/integration/access.test.ts,guests > get their own data for two hours after the last use,passed,45,0
+51872762655,1,Integration,tests/integration/access.test.ts,"guests > lose everything when the time is over, and only they do",passed,152,0
+51872762655,1,Integration,tests/integration/access.test.ts,"the owner is permanent, and a new password ends the old sessions",passed,280,0
+51872762655,1,Integration,tests/integration/access.test.ts,"users > can sign in after being created, and lose access at once when deactivated",passed,193,0
+51872762655,1,Integration,tests/integration/access.test.ts,users > belong to one workspace,passed,94,0
+51872762655,1,Integration,tests/integration/access.test.ts,users > never end without an admin when two admins remove each other at the same time,passed,137,0
+51872762655,1,Integration,tests/integration/database.test.ts,migrations > do nothing the second time,passed,4,0
+51872762655,1,Integration,tests/integration/database.test.ts,migrations > leave no trace when something fails halfway,passed,71,0
+51872762655,1,Integration,tests/integration/database.test.ts,products > go through their whole life,passed,50,0
+51872762655,1,Integration,tests/integration/database.test.ts,products > cannot be reached from another workspace,passed,54,0
+51872762655,1,Integration,tests/integration/database.test.ts,"products > need a unique SKU, but only inside the same workspace",passed,52,0
+51872762655,1,Integration,tests/integration/database.test.ts,"products > can be searched, filtered, sorted and paged",passed,93,0
+51872762655,1,Integration,tests/integration/database.test.ts,products > stop at the workspace limit,passed,97,0
+51872762655,1,Integration,tests/integration/database.test.ts,"the rate limit blocks the extra request, then opens again in the next window",passed,6,0
+51872762655,1,Integration,tests/integration/orders.test.ts,placing an order charges the quoted price and takes the stock,passed,78,0
+51872762655,1,Integration,tests/integration/orders.test.ts,"a failed order changes nothing, even when only its last product is missing",passed,53,0
+51872762655,1,Integration,tests/integration/orders.test.ts,two people cannot buy the last units,passed,59,0
+51872762655,1,Integration,tests/integration/orders.test.ts,"rejecting or cancelling returns the stock, and approving does not",passed,80,0
+51872762655,1,Integration,tests/integration/orders.test.ts,the stock is returned only once when two people reject at the same time,passed,54,0
+51872762655,1,Integration,tests/integration/orders.test.ts,a viewer cannot see the orders of other people,passed,51,0
+51872762655,1,Integration,tests/integration/orders.test.ts,an old order keeps its price and name after the product changes or is deleted,passed,59,0
