@@ -71,6 +71,13 @@ const quoted = (value: string) => (/\s/.test(value) ? `"${value.replaceAll('"', 
 export const commandOf = ({ name, fields }: Pick<Skill, "name" | "fields">, values: Record<string, string> = {}) =>
   [`/qa:${name}`, ...fields.map((field) => (values[field.name]?.trim() ? quoted(values[field.name]!.trim()) : `<${field.name}>`))].join(" ");
 
+/** Windows copies a path between quotes. */
+export const folderOf = (typed: string) => typed.trim().replace(/^"(.*)"$/, "$1");
+export const isFullPath = (folder: string) => /^([a-z]:[\\/]|\/|~\/)/i.test(folder);
+
+/** Opens the Claude app with the command written in a new conversation. The person reads it and sends it. */
+export const claudeLink = (command: string, folder: string) => `claude://code/new?q=${encodeURIComponent(command)}&folder=${encodeURIComponent(folder)}`;
+
 /** What is known about a product, from the tables of its files. */
 export const factsOf = (markdown: string): Fact[] => rowsOf(markdown).map(([fact = "", source = "", checked = ""]) => ({ fact, source, checked }));
 

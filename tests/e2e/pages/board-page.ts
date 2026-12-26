@@ -10,6 +10,12 @@ export class BoardPage {
   get command() {
     return this.page.getByLabel("Command", { exact: true });
   }
+  get openButton() {
+    return this.page.getByRole("link", { name: "Open in Claude" });
+  }
+  get folder() {
+    return this.page.getByLabel("Folder of the project on this computer");
+  }
   get message() {
     return this.page.getByRole("status");
   }

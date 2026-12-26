@@ -32,7 +32,9 @@ To use them in another project, install them from this repository:
 /plugin install qa --marketplace jmartinezfjr/assertyard
 ```
 
-Then ask for a skill, for example `/qa:analyse-branch main feature/versions assertyard 1.1.0`. The board builds this command for you.
+On the board, fill in the fields of a skill and choose **Open in Claude**. The [Claude app](https://claude.com/download) opens a new conversation with the command and the folder written, and you send it. Each click opens another conversation, so several skills can run at the same time.
+
+Without the app, copy the command, for example `/qa:analyse-branch main feature/versions assertyard 1.1.0`, and paste it in Claude Code. The page never asks for a password or a key, and the folder stays in your browser.
 
 ## A test session is a folder
 

@@ -7,7 +7,7 @@ import { isBoardOn, listSkills } from "@/server/qa-board";
 
 import { findSensitive } from "../../qa-board/lib/document.ts";
 import { analysisProblems, planPage, planProblems, resultProblems, statusOf, tasksOf, type Analysis, type Plan, type Result, type Session } from "../../qa-board/lib/session.ts";
-import { commandOf, factProblems, factsOf, frontmatterOf, parseSkill } from "../../qa-board/lib/skills.ts";
+import { claudeLink, commandOf, factProblems, factsOf, folderOf, frontmatterOf, isFullPath, parseSkill } from "../../qa-board/lib/skills.ts";
 
 const SKILLS = "qa-board/skills";
 const folders = readdirSync(SKILLS);
@@ -40,6 +40,30 @@ describe("skills of the QA board", () => {
   test("the command keeps a gap for each empty field and quotes a value with spaces", () => {
     const fields = ["base", "branch"].map((name) => ({ name, label: name, example: name }));
     expect(commandOf({ name: "analyse-branch", fields }, { branch: "my branch" })).toBe('/qa:analyse-branch <base> "my branch"');
+  });
+});
+
+describe("link that opens a skill in the Claude app", () => {
+  test("carries the whole command and the folder, whatever they have", () => {
+    const command = '/qa:analyse-branch main "feature/a&b #1 + 50%" ação 1.1.0';
+    const link = new URL(claudeLink(command, "C:\\my projects\\a&b"));
+    expect(link.href).toMatch(/^claude:\/\/code\/new\?q=/);
+    expect([...link.searchParams]).toEqual([["q", command], ["folder", "C:\\my projects\\a&b"]]);
+    // An app can read "+" as a plus sign, so a space must not become one.
+    expect(link.search).not.toContain("+");
+  });
+
+  test.each([
+    ['"C:\\my projects\\shop"', "C:\\my projects\\shop", true],
+    ["  D:/shop ", "D:/shop", true],
+    ["/home/ana/shop", "/home/ana/shop", true],
+    ["~/shop", "~/shop", true],
+    ["shop", "shop", false],
+    ["../shop", "../shop", false],
+    ["", "", false],
+  ])("reads the folder %j", (typed, folder, full) => {
+    expect(folderOf(typed)).toBe(folder);
+    expect(isFullPath(folder)).toBe(full);
   });
 });
 
