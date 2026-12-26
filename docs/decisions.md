@@ -26,6 +26,12 @@ The number of a version is decided in the pull request, but the tag and the rele
 
 A branch with two CSV files needs no other service, no password and no account to read, and Git shows who added each row. Only one workflow writes to it. That workflow always runs the code of `main`, so a pull request cannot use its permission.
 
+## Known defects are not in the app
+
+A setting that turns defects on would put broken code in the live site, one wrong value away from a visitor. Instead, the defects are a list of small changes to the code. Only the pipeline applies them, in a copy that is thrown away. A unit test fails when the code changes and a defect no longer fits.
+
+They run after the merge and not in every pull request, because they need one machine for each defect.
+
 ## The owner's sign-in address is not in the code
 
 The owner's data is permanent. The sign-in page exists only at an address set in `OWNER_KEY`. The protection comes from the long password and the limit on failed attempts. The hidden address only reduces noise.

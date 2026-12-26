@@ -34,7 +34,24 @@ A rule is tested at the lowest level that can prove it. Higher levels check that
 - **Assertions stay in the tests.** Page objects describe the screen and what a person can do on it.
 - **A flaky test is a bug.** The pipeline repeats a failed test once and reports it as flaky. It is never hidden.
 
+## Do the tests notice a bug?
+
+A green suite can also mean that the tests check too little. `tests/defects/defects.ts` has a list of known defects. Each one breaks one rule with a small change in the code. After every merge, the pipeline takes them one at a time, runs every test, and fails when no test notices. The [public report](https://jmartinezfjr.github.io/assertyard/#defects) shows which tests noticed each one.
+
+To try one on your computer, commit your work first, because this changes the code:
+
+```bash
+node scripts/defects.ts list
+node scripts/defects.ts plant volume-limit
+npm run test:unit
+git checkout -- src
+```
+
+The tests of the scripts, in `tests/unit`, do not count: they check the list itself. A flaky test does not count either.
+
 ## Known limits
+
+- The known defects were chosen by a person. They prove that these rules are protected, not that every bug would be found.
 
 - End to end tests run only in Chromium.
 - axe finds only part of the accessibility problems. Nobody has tested with a screen reader yet.

@@ -106,10 +106,65 @@ jobs:
             results/
             reports/
 
+  list-defects:
+    name: List known defects
+    needs: app
+    # On main, and on any branch when started by hand.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ids: ${{ steps.list.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - id: list
+        run: echo "ids=$(node scripts/defects.ts list)" >> "$GITHUB_OUTPUT"
+
+  defect:
+    name: "Defect: ${{ matrix.id }}"
+    needs: list-defects
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.list-defects.outputs.ids) }}
+    services: *postgres
+    env:
+      DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
+      DEFECT: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node scripts/defects.ts plant "$DEFECT"
+      - run: npm run db:migrate
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      # These tests are expected to fail. The last step decides.
+      - run: npm run test:unit || true
+      - run: npm run test:integration || true
+      - run: npm run test:api || true
+        env: { SUITE: api }
+      - run: npm run test:e2e || true
+        env: { SUITE: e2e }
+      - run: node scripts/defects.ts check "$DEFECT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: defect-${{ matrix.id }}
+          path: results/defect-*.json
+
   report:
     name: Publish report
-    needs: app
-    if: github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+    needs: [app, defect]
+    # Also when no test noticed a defect: the report then says which one.
+    if: >-
+      !cancelled() && needs.app.result == 'success' &&
+      github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -128,6 +183,8 @@ jobs:
         with: { name: unit, path: results }
       - uses: actions/download-artifact@v8
         with: { pattern: "{integration,api,e2e}", merge-multiple: true }
+      - uses: actions/download-artifact@v8
+        with: { pattern: "defect-*", path: results, merge-multiple: true }
       - run: npm run report
       - uses: actions/upload-pages-artifact@v5
         with: { path: site }
