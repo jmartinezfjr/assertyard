@@ -3,6 +3,7 @@ import { Archivo } from "next/font/google";
 import type { ReactNode } from "react";
 import { Header } from "@/components/header";
 import { BRAND } from "@/lib/brand";
+import { VERSION } from "@/lib/version";
 import { currentVisitor } from "@/server/current-user";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <main>{children}</main>
         <footer className="band">
           <p>Practice environment. Do not enter personal data. What you change is deleted two hours after your last visit.</p>
+          {process.env.NEXT_PUBLIC_REPO_URL ? <a href={`${process.env.NEXT_PUBLIC_REPO_URL}/releases`}>Version {VERSION}</a> : <span>Version {VERSION}</span>}
           {process.env.NEXT_PUBLIC_REPO_URL && <a href={process.env.NEXT_PUBLIC_REPO_URL}>Source code</a>}
           {process.env.NEXT_PUBLIC_REPORT_URL && <a href={process.env.NEXT_PUBLIC_REPORT_URL}>Latest test report</a>}
         </footer>

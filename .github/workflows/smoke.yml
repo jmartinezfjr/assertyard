@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 10
     env:
       BASE_URL: ${{ vars.PRODUCTION_URL }}
-      EXPECTED_VERSION: ${{ github.event.deployment.sha }}
+      EXPECTED_COMMIT: ${{ github.event.deployment.sha }}
       SUITE: smoke
     steps:
       - uses: actions/checkout@v7

@@ -18,9 +18,13 @@ The pipeline starts its own copy of the app and its own Postgres. Tests are fast
 
 Vercel deploys `main` through its own GitHub connection. Branch protection lets only tested code reach `main`. This repository is public, so the fewer secrets it has, the better.
 
+## A release comes after the smoke test
+
+The number of a version is decided in the pull request, but the tag and the release are created only when the smoke test passes on the live site. A tag created at the merge could point to a version that never worked.
+
 ## The test history is a branch
 
-A branch with two CSV files needs no other service, no password and no account to read, and Git shows who added each row. Only one workflow can write to it. That workflow always runs the code of `main`, so a pull request cannot use its permission.
+A branch with two CSV files needs no other service, no password and no account to read, and Git shows who added each row. Only one workflow writes to it. That workflow always runs the code of `main`, so a pull request cannot use its permission.
 
 ## The owner's sign-in address is not in the code
 

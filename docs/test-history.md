@@ -38,6 +38,7 @@ One row for each test in each run. `run_id` and `attempt` point to `runs.csv`.
 - A run can have no tests. For example, when the lint check fails, API and end to end tests do not start.
 - The smoke runs before this history existed have no rows in `tests.csv`, because their results were not kept.
 - When only the failed jobs of a run are repeated, the new attempt has only the tests that ran again.
+- The version of a commit is in the [releases](https://api.github.com/repos/jmartinezfjr/assertyard/releases), which Power BI can read too.
 - A test that changes its name starts a new history.
 - Rows are only added, never changed. Pull requests from forks are left out, because their results cannot be trusted.
 

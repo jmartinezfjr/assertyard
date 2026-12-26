@@ -5,18 +5,18 @@ import { health } from "@/contracts";
 test.setTimeout(90_000);
 
 test("the new version is live and its database answers", async ({ request }) => {
-  // Empty when the test is started by hand: then any version is fine.
-  const expected = process.env.EXPECTED_VERSION?.slice(0, 7) || undefined;
+  // Empty when the test is started by hand: then any commit is fine.
+  const expected = process.env.EXPECTED_COMMIT?.slice(0, 7) || undefined;
   await expect
     .poll(
       async () => {
         const response = await request.get("/api/v1/health");
         const body = health.parse(await response.json());
-        return { status: body.status, version: expected ? body.version : undefined };
+        return { status: body.status, commit: expected ? body.commit : undefined };
       },
       { timeout: 60_000, intervals: [2_000] },
     )
-    .toEqual({ status: "ok", version: expected });
+    .toEqual({ status: "ok", commit: expected });
 });
 
 test("a visitor can get in and see products", async ({ page }) => {

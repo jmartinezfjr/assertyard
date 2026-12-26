@@ -1,0 +1,38 @@
+name: Release
+
+# Creates the tag and the release after the smoke test has passed on the live site.
+on:
+  workflow_run:
+    workflows: [Smoke]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  release:
+    name: Publish version
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'deployment_status' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ github.event.workflow_run.head_sha }}" }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: |
+          version=$(node -p "require('./package.json').version")
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "v$version is already published"
+            exit 0
+          fi
+          node scripts/changelog.ts "$version" > notes.md
+          gh release create "v$version" --target "$SHA" --title "v$version" --notes-file notes.md
