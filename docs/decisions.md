@@ -18,6 +18,10 @@ The pipeline starts its own copy of the app and its own Postgres. Tests are fast
 
 Vercel deploys `main` through its own GitHub connection. Branch protection lets only tested code reach `main`. This repository is public, so the fewer secrets it has, the better.
 
+## The test history is a branch
+
+A branch with two CSV files needs no other service, no password and no account to read, and Git shows who added each row. Only one workflow can write to it. That workflow always runs the code of `main`, so a pull request cannot use its permission.
+
 ## The owner's sign-in address is not in the code
 
 The owner's data is permanent. The sign-in page exists only at an address set in `OWNER_KEY`. The protection comes from the long password and the limit on failed attempts. The hidden address only reduces noise.

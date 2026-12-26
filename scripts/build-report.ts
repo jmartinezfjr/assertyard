@@ -75,6 +75,7 @@ ${rows
 </tbody></table></div>
 <p>Unit and integration tests cover <a href="coverage/index.html">${coverage.lines.pct}% of the server lines and ${coverage.branches.pct}% of the branches</a>. This shows code that no test reaches. It does not measure quality.</p>
 <p>A flaky test failed and then passed when repeated. Each one is treated as a bug.</p>
+${repo ? `<p>The <a href="${repo}/tree/test-history">test history</a> keeps the result of each test in every run, also the ones that failed.</p>` : ""}
 </main>
 </body>
 </html>

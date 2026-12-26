@@ -22,7 +22,7 @@ Built by a QA engineer as a portfolio, and as a place where other testers can pr
 
 | Level | Tool | Where | Runs |
 |---|---|---|---|
-| Unit | Vitest | next to the code, `*.test.ts` | every push |
+| Unit | Vitest | next to the code, `*.test.ts`, and `tests/unit` for the scripts | every push |
 | Integration | Vitest and Postgres | `tests/integration` | every push |
 | API | Playwright | `tests/api` | every push |
 | End to end and accessibility | Playwright and axe | `tests/e2e` | every push |
@@ -36,6 +36,8 @@ unit ─────────┼─► API ─────────┐
 integration ──┘   end to end ──┴─► public report
 
 merge to main ─► Vercel deploys ─► smoke test on the live site
+
+every run, passed or failed ─► test history
 ```
 
 ## Run it
@@ -57,6 +59,7 @@ npm run test:e2e
 ## Documentation
 
 - [Test strategy](docs/test-strategy.md)
+- [Test history](docs/test-history.md): every test in every run, as public data
 - [Technical decisions](docs/decisions.md)
 - [Publishing](docs/publishing.md)
 - [Roadmap](docs/roadmap.md)

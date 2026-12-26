@@ -1,0 +1,71 @@
+name: Test history
+
+# Runs from main after every CI and Smoke run, also when they fail.
+# It is the only workflow that can write to the repository, and it never runs code from a pull request.
+on:
+  workflow_run:
+    workflows: [CI, Smoke]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_ids:
+        description: Numbers of older runs to add, separated by commas
+        required: true
+
+permissions: {}
+
+jobs:
+  record:
+    name: Record run
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion != 'skipped' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        run: ${{ fromJSON(format('[{0}]', inputs.run_ids || github.event.workflow_run.id)) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ matrix.run }}
+      # Empty when older runs are added by hand: then the last attempt is used.
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Read the run
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID${ATTEMPT:+/attempts/$ATTEMPT}" > run.json
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "{unit,integration,api,e2e,smoke}"
+          path: artifacts
+          run-id: ${{ matrix.run }}
+          github-token: ${{ github.token }}
+      - name: Add the run to the history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Two runs can finish together. The second one starts again from the new history.
+          for try in 1 2 3 4 5; do
+            rm -rf history
+            git worktree prune
+            if git fetch --depth 1 origin +refs/heads/test-history:refs/remotes/origin/test-history; then
+              git worktree add --detach history origin/test-history
+            else
+              git worktree add --orphan -B test-history history
+            fi
+            node scripts/record-run.ts run.json artifacts history
+            git -C history add runs.csv tests.csv
+            if git -C history diff --cached --quiet; then exit 0; fi
+            git -C history commit --quiet --message "Add run $RUN_ID"
+            if git -C history push origin HEAD:refs/heads/test-history; then exit 0; fi
+            sleep $((try * 3))
+          done
+          exit 1
