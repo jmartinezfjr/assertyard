@@ -108,7 +108,7 @@ export const DEFECTS: Defect[] = [
     title: "The right password is accepted after ten failed sign-ins",
     rule: "Ten failed sign-ins block the account, even for the right password",
     file: "src/server/sessions.ts",
-    find: "  await checkLimit(db, FAILED_LOGINS, attempt, now);\n",
+    find: "  await enforceLimit(db, FAILED_LOGINS, attempt, now);\n",
     replace: "",
   },
   {

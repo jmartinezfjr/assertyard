@@ -1,6 +1,6 @@
 import type { User } from "@/contracts";
 import type { Db } from "./db";
-import { checkLimit, enforceLimit } from "./rate-limit";
+import { clearLimit, enforceLimit } from "./rate-limit";
 import { hashPassword, randomToken, sha256, verifyPassword } from "./password";
 import { createWorkspace, WORKSPACE_HOURS } from "./workspaces";
 
@@ -45,14 +45,15 @@ async function findAccount(db: Db, email: string, now: number) {
 export async function logIn(db: Db, email: string, password: string, from = "local", now = Date.now()) {
   const address = email.toLowerCase();
   const attempt = sha256(`${from} ${address}`);
-  // Checked before the password: once blocked, even the right one is refused.
-  await checkLimit(db, FAILED_LOGINS, attempt, now);
+  // Counted before the slow password check, so attempts that arrive together cannot pass the limit.
+  // Once it is full, even the right password is refused.
+  await enforceLimit(db, FAILED_LOGINS, attempt, now);
   const account = await findAccount(db, address, now);
   const valid = await verifyPassword(password, account?.hash ?? (await (decoy ??= hashPassword("decoy"))));
-  if (account && valid) return startSession(db, account.user, false, now);
-  // Only failures count, so testing the same account many times is fine.
-  await enforceLimit(db, FAILED_LOGINS, attempt, now);
-  return null;
+  if (!account || !valid) return null;
+  // The right password starts the count again, so nobody is blocked by old mistakes.
+  await clearLimit(db, FAILED_LOGINS, attempt, now);
+  return startSession(db, account.user, false, now);
 }
 
 /** Opens a new workspace and enters it straight away. */

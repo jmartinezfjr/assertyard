@@ -55,11 +55,28 @@ describe("sessions", () => {
     expect(await from("attacker", admin.password, start + 15 * MINUTE)).not.toBeNull();
   });
 
-  it("do not count right passwords as failed attempts", async () => {
+  it("check at most ten passwords that arrive at the same time", async () => {
     const { admin } = await signedInAdmin();
     const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
-    for (let i = 0; i < 9; i++) expect(await logIn(db, admin.email, "wrong", "home", start)).toBeNull();
-    for (let i = 0; i < 3; i++) expect(await logIn(db, admin.email, admin.password, "home", start)).not.toBeNull();
+    const passwords = [...Array<string>(19).fill("wrong"), admin.password];
+    const results = await Promise.allSettled(passwords.map((password) => logIn(db, admin.email, password, "attacker", start)));
+    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(10);
+    // The right password was the last one, so it was already over the limit.
+    expect(results.at(-1)).toMatchObject({ status: "rejected", reason: { status: 429 } });
+  });
+
+  it("start the count again after the right password", async () => {
+    const { admin } = await signedInAdmin();
+    const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
+    const from = (place: string, password: string) => logIn(db, admin.email, password, place, start);
+    for (let round = 0; round < 2; round++) {
+      for (let i = 0; i < 9; i++) expect(await from("home", "wrong")).toBeNull();
+      for (let i = 0; i < 12; i++) expect(await from("home", admin.password)).not.toBeNull();
+    }
+    // Only in that place: whoever is guessing somewhere else gets no new attempts.
+    for (let i = 0; i < 10; i++) expect(await from("attacker", "wrong")).toBeNull();
+    expect(await from("home", admin.password)).not.toBeNull();
+    await expect(from("attacker", admin.password)).rejects.toMatchObject({ status: 429 });
   });
 });
 
