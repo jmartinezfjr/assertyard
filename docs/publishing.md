@@ -20,7 +20,11 @@
 
 ## Variable in GitHub
 
-`PRODUCTION_URL` is the address of the live site. The smoke test runs only when it exists.
+`PRODUCTION_URL` is the address of the live site, without a slash at the end. The smoke test runs only when it exists.
+
+## Deploy events in Vercel
+
+In the Vercel project, open Settings > Git and turn on **deployment_status Events**. They are off by default, and without them GitHub does not know that a deploy finished, so the smoke test runs only by hand.
 
 Every deploy applies new files from `db/migrations` before the build.
 
@@ -32,7 +36,7 @@ A fork gets the code. It does not get settings, variables or data, so each copy 
 2. Set the Pages source and `PAGES_ENABLED`, enable the workflows in the Actions tab, and run **CI** on `main`.
 3. Protect `main`. The checks appear in the list only after the first run.
 4. Create the Neon project, then the Vercel project with the variables above.
-5. Set `PRODUCTION_URL`, without a slash at the end, and run **Smoke**.
-6. In the README, change the address of the test report to your own. It has a line of its own, so later changes rarely conflict with it.
+5. Set `PRODUCTION_URL`, turn on the deploy events in Vercel, and run **Smoke**.
+6. In the README, change the addresses of the live site and the test report to your own. They have a line of their own, so later changes rarely conflict with them.
 
 To get later changes, use **Sync fork**. If the protection of `main` blocks it, open a pull request from the original `main` and finish it with a merge commit. A squash causes conflicts the next time.
