@@ -1,7 +1,7 @@
 name: Test history
 
 # Runs from main after every CI and Smoke run, also when they fail.
-# It is the only workflow that can write to the repository, and it never runs code from a pull request.
+# It can write to the repository, so it never runs code from a pull request.
 on:
   workflow_run:
     workflows: [CI, Smoke]

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BRAND } from "../lib/brand.ts";
+import { VERSION } from "../lib/version.ts";
 import * as contract from "./index.ts";
 
 type Schema = z.ZodType;
@@ -87,7 +88,7 @@ export function openApiDocument() {
   }
   return {
     openapi: "3.1.0",
-    info: { title: `${BRAND.name} API`, version: "1.0.0", description: "A practice API. Workspaces are deleted two hours after their last use." },
+    info: { title: `${BRAND.name} API`, version: VERSION, description: "A practice API. Workspaces are deleted two hours after their last use." },
     servers: [{ url: "/api/v1" }],
     components: {
       securitySchemes: {

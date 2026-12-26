@@ -35,7 +35,7 @@ lint + types ─┐
 unit ─────────┼─► API ─────────┐
 integration ──┘   end to end ──┴─► public report
 
-merge to main ─► Vercel deploys ─► smoke test on the live site
+merge to main ─► Vercel deploys ─► smoke test on the live site ─► release
 
 every run, passed or failed ─► test history
 ```
@@ -62,4 +62,5 @@ npm run test:e2e
 - [Test history](docs/test-history.md): every test in every run, as public data
 - [Technical decisions](docs/decisions.md)
 - [Publishing](docs/publishing.md)
+- [Versions](docs/versions.md) and [changelog](CHANGELOG.md)
 - [Roadmap](docs/roadmap.md)

@@ -145,6 +145,7 @@ export const health = z.strictObject({
   status: z.enum(["ok", "error"]),
   database: z.enum(["up", "down"]),
   version: z.string(),
+  commit: z.string(),
 });
 
 export const ERROR_CODES = [

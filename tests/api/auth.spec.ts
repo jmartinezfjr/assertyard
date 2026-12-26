@@ -1,8 +1,9 @@
 import { health, session, user } from "@/contracts";
+import { VERSION } from "@/lib/version";
 import { accountOf, expect, expectBody, expectError, newProduct, test } from "../support/fixtures";
 
 test("health reports the app and the database", async ({ request }) => {
-  expect(await expectBody(await request.get("/api/v1/health"), 200, health)).toMatchObject({ status: "ok", database: "up" });
+  expect(await expectBody(await request.get("/api/v1/health"), 200, health)).toMatchObject({ status: "ok", database: "up", version: VERSION });
 });
 
 test("a new workspace has an admin, a viewer and an end date", async ({ workspace }) => {
