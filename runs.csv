@@ -28,3 +28,4 @@ run_id,attempt,workflow,event,branch,commit,result,started_at,seconds
 52020187557,1,CI,pull_request,feature/qa-board,44fc959,success,2026-12-26T22:46:07Z,171
 52020747936,1,Smoke,deployment_status,main,be7c5d7,success,2026-12-26T22:51:08Z,53
 52020686873,1,CI,push,main,be7c5d7,success,2026-12-26T22:50:36Z,405
+52025153435,1,CI,pull_request,fix/qa-board-first-use,5001c06,success,2026-12-26T23:30:12Z,154
