@@ -1,0 +1,27 @@
+# Technical decisions
+
+## Vercel and Postgres instead of Azure App Service and Azure SQL
+
+The free App Service plan stops the site when it reaches 60 CPU minutes in a day. This site exists to receive automated tests, so that would happen at the worst moment. Postgres also runs in memory through PGlite, so nobody needs Docker to run the project.
+
+The free Vercel plan has limits too: 1 million function calls and 4 CPU hours a month, shared by every project in the account. That is why the API has request limits.
+
+## A workspace for each visitor
+
+With shared data, two people testing at the same time would break each other's tests. Each visitor and each test gets a separate workspace, which also removes the need to clean up after tests. A workspace is deleted two hours after its last use.
+
+## The pipeline does not test the live site
+
+The pipeline starts its own copy of the app and its own Postgres. Tests are faster, do not use the hosting quota, and find problems before the deploy. Only the smoke test uses the live site.
+
+## No deploy token in GitHub
+
+Vercel deploys `main` through its own GitHub connection. Branch protection lets only tested code reach `main`. This repository is public, so the fewer secrets it has, the better.
+
+## The owner's sign-in address is not in the code
+
+The owner's data is permanent. The sign-in page exists only at an address set in `OWNER_KEY`. The protection comes from the long password and the limit on failed attempts. The hidden address only reduces noise.
+
+## No personal data
+
+Emails are generated and use `example.com`. Uploaded files stay in the browser. IP addresses are stored only as hashes, for the request limits, and are deleted after about two hours when somebody uses the site.

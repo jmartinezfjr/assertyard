@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payment</title>
+<link rel="stylesheet" href="frame.css">
+</head>
+<body>
+<div>
+<h1>Payment</h1>
+<div id="content"></div>
+<p role="status"></p>
+</div>
+<script>
+const say = (text) => { document.querySelector("[role=status]").textContent = text; };
+// Each step is a new document, so anything found before the change no longer exists.
+const step = new URLSearchParams(location.search).get("step") ?? "1";
+const button = document.createElement("button");
+button.textContent = step === "1" ? "Continue" : "Pay now";
+button.addEventListener("click", () => {
+  button.disabled = true;
+  if (step === "2") return say("Payment accepted");
+  say("Checking…");
+  setTimeout(() => { location.search = "?step=2"; }, 1000);
+});
+document.querySelector("#content").append(button);
+document.querySelector("h1").textContent = "Payment, step " + step + " of 2";
+</script>
+</body>
+</html>

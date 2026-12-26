@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rating</title>
+<link rel="stylesheet" href="frame.css">
+</head>
+<body>
+<div>
+<div id="host"></div>
+<p role="status"></p>
+</div>
+<script>
+const say = (text) => { document.querySelector("[role=status]").textContent = text; };
+const root = document.querySelector("#host").attachShadow({ mode: "open" });
+root.innerHTML = `<style>button{font:inherit;min-height:44px;padding:8px 12px}</style><button type="button">Rate 5 stars</button>`;
+root.querySelector("button").addEventListener("click", () => say("Thanks for rating"));
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { connect, migrate, type Db } from "@/server/db";
+import { ensureOwner } from "@/server/owner";
+import { enterAsGuest, findUser, logIn, logOut } from "@/server/sessions";
+import { changeUser, createUser, listUsers } from "@/server/users";
+import { createWorkspace, deleteExpired } from "@/server/workspaces";
+
+let db: Db;
+beforeAll(async () => {
+  db = await connect(process.env.DATABASE_URL);
+  await migrate(db);
+});
+afterAll(() => db?.close());
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+
+async function signedInAdmin() {
+  const workspace = await createWorkspace(db);
+  const [admin, viewer] = workspace.accounts;
+  const session = (await logIn(db, admin!.email, admin!.password))!;
+  return { workspace, admin: admin!, viewer: viewer!, session };
+}
+
+describe("sessions", () => {
+  it("start, identify the user and end", async () => {
+    const { workspace, admin } = await signedInAdmin();
+    const session = await logIn(db, admin.email.toUpperCase(), admin.password);
+    expect(await findUser(db, session!.token)).toMatchObject({ role: "admin", workspaceId: workspace.id, guest: false, permanent: false });
+    await logOut(db, session!.token);
+    expect(await findUser(db, session!.token)).toBeNull();
+  });
+
+  it("store neither the token nor the password", async () => {
+    const { admin, session } = await signedInAdmin();
+    const rows = await db.query("select s.*, u.* from sessions s join users u on u.id = s.user_id where u.id = $1", [session.user.id]);
+    expect(rows).toHaveLength(1);
+    expect(JSON.stringify(rows)).not.toContain(session.token);
+    expect(JSON.stringify(rows)).not.toContain(admin.password);
+  });
+
+  it("block an account from one place after ten wrong passwords", async () => {
+    const { admin } = await signedInAdmin();
+    for (let i = 0; i < 10; i++) expect(await logIn(db, admin.email, "wrong", "attacker")).toBeNull();
+    await expect(logIn(db, admin.email, "wrong", "attacker")).rejects.toMatchObject({ status: 429 });
+    // The real user, somewhere else, is not affected.
+    expect(await logIn(db, admin.email, admin.password, "home")).not.toBeNull();
+  });
+});
+
+describe("guests", () => {
+  it("get their own data for two hours after the last use", async () => {
+    const start = Date.now();
+    const { token } = await enterAsGuest(db, start);
+    expect(await findUser(db, token, start)).toMatchObject({ role: "admin", guest: true, permanent: false });
+    // Used after 110 minutes, so it is still alive 110 minutes later.
+    expect(await findUser(db, token, start + 110 * MINUTE)).not.toBeNull();
+    expect(await findUser(db, token, start + 220 * MINUTE)).not.toBeNull();
+    // Not used for two hours.
+    expect(await findUser(db, token, start + 220 * MINUTE + 2 * HOUR)).toBeNull();
+  });
+
+  it("lose everything when the time is over, and only they do", async () => {
+    const old = await createWorkspace(db, Date.now() - 3 * HOUR);
+    const current = await createWorkspace(db);
+    expect(await logIn(db, old.accounts[0]!.email, old.accounts[0]!.password)).toBeNull();
+    await deleteExpired(db);
+    const count = async (id: string) => (await db.query<{ n: number }>("select count(*)::int as n from products where workspace_id = $1", [id]))[0]!.n;
+    expect(await count(old.id)).toBe(0);
+    expect(await count(current.id)).toBe(12);
+  });
+});
+
+it("the owner is permanent, and a new password ends the old sessions", async () => {
+  const email = "owner@example.com";
+  await expect(ensureOwner(db, email, "too short")).rejects.toThrow("at least 14");
+  await ensureOwner(db, email, "first-long-password");
+  expect(await ensureOwner(db, email, "first-long-password")).toBe("unchanged");
+
+  const session = (await logIn(db, email, "first-long-password"))!;
+  await deleteExpired(db, Date.now() + 1000 * 24 * HOUR);
+  expect(await findUser(db, session.token)).toMatchObject({ name: "Owner", permanent: true });
+
+  expect(await ensureOwner(db, email, "second-long-password")).toBe("updated");
+  expect(await findUser(db, session.token)).toBeNull();
+  expect(await logIn(db, email, "first-long-password")).toBeNull();
+  expect(await logIn(db, email, "second-long-password")).not.toBeNull();
+});
+
+describe("users", () => {
+  it("can sign in after being created, and lose access at once when deactivated", async () => {
+    const { workspace, session } = await signedInAdmin();
+    const { user, password } = await createUser(db, workspace.id, { name: "Zoë Müller", role: "viewer" });
+    expect(user.email).toMatch(/^zoemuller\.[a-z0-9]+@example\.com$/);
+    const theirs = (await logIn(db, user.email, password))!;
+
+    await changeUser(db, workspace.id, session.user.id, user.id, { role: "admin" });
+    expect(await findUser(db, theirs.token)).toMatchObject({ role: "admin" });
+
+    await changeUser(db, workspace.id, session.user.id, user.id, { active: false });
+    expect(await findUser(db, theirs.token)).toBeNull();
+    expect(await logIn(db, user.email, password)).toBeNull();
+  });
+
+  it("belong to one workspace", async () => {
+    const [mine, other] = await Promise.all([signedInAdmin(), signedInAdmin()]);
+    await expect(changeUser(db, other.workspace.id, other.session.user.id, mine.session.user.id, { active: false })).rejects.toMatchObject({ status: 404 });
+    expect((await listUsers(db, mine.workspace.id)).items.map((user) => user.name).toSorted()).toEqual(["Alex Admin", "Vic Viewer"]);
+  });
+
+  it("never end without an admin when two admins remove each other at the same time", async () => {
+    const { workspace, session } = await signedInAdmin();
+    const { user } = await createUser(db, workspace.id, { name: "Second", role: "admin" });
+    const results = await Promise.allSettled([
+      changeUser(db, workspace.id, session.user.id, user.id, { active: false }),
+      changeUser(db, workspace.id, user.id, session.user.id, { active: false }),
+    ]);
+    expect(results.map((result) => result.status).toSorted()).toEqual(["fulfilled", "rejected"]);
+    const { items } = await listUsers(db, workspace.id);
+    expect(items.filter((item) => item.role === "admin" && item.active)).toHaveLength(1);
+  });
+});

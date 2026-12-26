@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slow frame</title>
+<link rel="stylesheet" href="frame.css">
+</head>
+<body>
+<div>
+<h1>Newsletter</h1>
+<div id="content"><p>Loading…</p></div>
+<p role="status"></p>
+</div>
+<script>
+const say = (text) => { document.querySelector("[role=status]").textContent = text; };
+fetch("/api/v1/practice/delay?ms=2000").finally(() => {
+  const button = document.createElement("button");
+  button.textContent = "Subscribe";
+  button.addEventListener("click", () => say("Subscribed"));
+  document.querySelector("#content").replaceChildren(button);
+});
+</script>
+</body>
+</html>

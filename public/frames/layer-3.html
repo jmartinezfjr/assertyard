@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Layer three</title>
+<link rel="stylesheet" href="frame.css">
+</head>
+<body>
+<div>
+<form><label>Code <input name="code"></label> <button>Send code</button></form>
+<p role="status"></p>
+</div>
+<script>
+const say = (text) => { document.querySelector("[role=status]").textContent = text; };
+document.querySelector("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const code = event.target.code.value.trim();
+  say(code ? "Sent" : "Enter a code");
+  if (code) window.parent.parent.postMessage({ code }, location.origin);
+});
+</script>
+</body>
+</html>

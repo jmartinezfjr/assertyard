@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Layer two</title>
+<link rel="stylesheet" href="frame.css">
+</head>
+<body>
+<div>
+<h1>Layer two</h1>
+<iframe src="layer-3.html" title="Layer three" height="150"></iframe>
+<p role="status"></p>
+</div>
+<script>
+const say = (text) => { document.querySelector("[role=status]").textContent = text; };
+
+</script>
+</body>
+</html>

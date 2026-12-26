@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Layer one</title>
+<link rel="stylesheet" href="frame.css">
+</head>
+<body>
+<div>
+<h1>Layer one</h1>
+<p role="status">Waiting for layer three</p>
+<iframe src="layer-2.html" title="Layer two" height="230"></iframe>
+</div>
+<script>
+const say = (text) => { document.querySelector("[role=status]").textContent = text; };
+window.addEventListener("message", (event) => {
+  if (event.origin === location.origin && event.data?.code) say("Code received: " + event.data.code);
+});
+</script>
+</body>
+</html>

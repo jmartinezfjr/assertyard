@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Address</title>
+<link rel="stylesheet" href="frame.css">
+</head>
+<body>
+<div>
+<form><label>Street <input name="street"></label> <button>Save</button></form>
+<p role="status"></p>
+</div>
+<script>
+const say = (text) => { document.querySelector("[role=status]").textContent = text; };
+document.querySelector("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  say("Saved: " + (event.target.street.value.trim() || "nothing"));
+});
+</script>
+</body>
+</html>
