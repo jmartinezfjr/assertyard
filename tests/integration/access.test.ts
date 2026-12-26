@@ -1,9 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { connect, migrate, type Db } from "@/server/db";
 import { ensureOwner } from "@/server/owner";
+import { verifyPassword } from "@/server/password";
 import { enterAsGuest, findUser, logIn, logOut } from "@/server/sessions";
 import { changeUser, createUser, listUsers } from "@/server/users";
 import { createWorkspace, deleteExpired } from "@/server/workspaces";
+
+// The real functions still run. This only counts how many times they are called.
+vi.mock("@/server/password", { spy: true });
 
 let db: Db;
 beforeAll(async () => {
@@ -58,11 +62,13 @@ describe("sessions", () => {
   it("check at most ten passwords that arrive at the same time", async () => {
     const { admin } = await signedInAdmin();
     const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
-    const passwords = [...Array<string>(19).fill("wrong"), admin.password];
-    const results = await Promise.allSettled(passwords.map((password) => logIn(db, admin.email, password, "attacker", start)));
+    const attempt = (password: string) => logIn(db, admin.email, password, "attacker", start);
+    vi.mocked(verifyPassword).mockClear();
+    const results = await Promise.allSettled(Array.from({ length: 20 }, () => attempt("wrong")));
+    // The answers are not enough: an attempt can be refused after its password was checked.
+    expect(verifyPassword).toHaveBeenCalledTimes(10);
     expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(10);
-    // The right password was the last one, so it was already over the limit.
-    expect(results.at(-1)).toMatchObject({ status: "rejected", reason: { status: 429 } });
+    await expect(attempt(admin.password)).rejects.toMatchObject({ status: 429 });
   });
 
   it("start the count again after the right password", async () => {
