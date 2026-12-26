@@ -33,5 +33,6 @@ A fork gets the code. It does not get settings, variables or data, so each copy 
 3. Protect `main`. The checks appear in the list only after the first run.
 4. Create the Neon project, then the Vercel project with the variables above.
 5. Set `PRODUCTION_URL`, without a slash at the end, and run **Smoke**.
+6. In the README, change the address of the test report to your own. It has a line of its own, so later changes rarely conflict with it.
 
 To get later changes, use **Sync fork**. If the protection of `main` blocks it, open a pull request from the original `main` and finish it with a merge commit. A squash causes conflicts the next time.
