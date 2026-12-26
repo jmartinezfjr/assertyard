@@ -32,6 +32,10 @@ A setting that turns defects on would put broken code in the live site, one wron
 
 They run after the merge and not in every pull request, because they need one machine for each defect.
 
+## The QA board is part of the app, but not of the live site
+
+The board uses the header, the colours and the fields of the app, so the two always look the same. Its skills are files in `qa-board/`, and other projects can install them without the app. The live site answers 404 for the board, because it is a tool for the analyst's computer.
+
 ## The owner's sign-in address is not in the code
 
 The owner's data is permanent. The sign-in page exists only at an address set in `OWNER_KEY`. The protection comes from the long password and the limit on failed attempts. The hidden address only reduces noise.

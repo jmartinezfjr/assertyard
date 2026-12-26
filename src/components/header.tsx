@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { isBoardOn } from "@/server/qa-board";
 import type { CurrentUser } from "@/server/sessions";
 import { StartOverButton } from "./guest-entry";
 import { Logo } from "./marker";
@@ -12,7 +13,7 @@ export function Header({ user }: { user: CurrentUser | null }) {
       <Link href="/" className="brand">
         <Logo /> {BRAND.name}
       </Link>
-      <NavLinks role={user?.role} />
+      <NavLinks role={user?.role} board={isBoardOn()} />
       {user && (
         <div className="account">
           <span>

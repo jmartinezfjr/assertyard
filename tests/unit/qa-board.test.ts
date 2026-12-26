@@ -1,0 +1,198 @@
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, test } from "vitest";
+
+import { isBoardOn, listSkills } from "@/server/qa-board";
+
+import { findSensitive } from "../../qa-board/lib/document.ts";
+import { analysisProblems, planPage, planProblems, resultProblems, statusOf, tasksOf, type Analysis, type Plan, type Result, type Session } from "../../qa-board/lib/session.ts";
+import { commandOf, factProblems, factsOf, frontmatterOf, parseSkill } from "../../qa-board/lib/skills.ts";
+
+const SKILLS = "qa-board/skills";
+const folders = readdirSync(SKILLS);
+const read = (folder: string, file = "SKILL.md") => readFileSync(`${SKILLS}/${folder}/${file}`, "utf8");
+const isProduct = (folder: string) => folder.startsWith("product-");
+
+describe("skills of the QA board", () => {
+  test.each(folders)("%s has its own name and a description that says when to use it", (folder) => {
+    const { name, description } = frontmatterOf(read(folder));
+    expect(name).toBe(folder);
+    expect(description).toMatch(/\b(Use|Load) /);
+  });
+
+  test.each(folders.filter((folder) => !isProduct(folder)))("%s has every section of the page and loads the rules of the team", (folder) => {
+    const skill = parseSkill(folder, read(folder));
+    expect(skill.example).not.toBe("EXAMPLE");
+    expect(skill.useWhen.length * skill.needs.length * skill.delivers.length).toBeGreaterThan(0);
+    expect(read(folder)).toContain('!`cat "${CLAUDE_PLUGIN_ROOT}/rules.md"`');
+  });
+
+  test("a skill with a missing part is refused, and the message names it", () => {
+    const text = read("check-document");
+    expect(() => parseSkill("x", text.replace("## Needs", "## Other"))).toThrow('no section "Needs"');
+    expect(() => parseSkill("x", text.replace("stage: report", "stage: magic"))).toThrow("needs a stage");
+    expect(() => parseSkill("x", text.replace("- `file`:", "- `other`:"))).toThrow("does not describe the field file");
+  });
+
+  test("the command keeps a gap for each empty field and quotes a value with spaces", () => {
+    const fields = ["base", "branch"].map((name) => ({ name, label: name, example: name }));
+    expect(commandOf({ name: "analyse-branch", fields }, { branch: "my branch" })).toBe('/qa:analyse-branch <base> "my branch"');
+  });
+});
+
+describe("knowledge of a product", () => {
+  const today = new Date().toISOString().slice(0, 10);
+
+  test.each(folders.filter(isProduct))("%s has a source and a date in every fact, and the source exists", (folder) => {
+    const facts = readdirSync(`${SKILLS}/${folder}`).filter((file) => file !== "SKILL.md").flatMap((file) => factsOf(read(folder, file)));
+    expect(facts.length).toBeGreaterThan(0);
+    expect(facts.flatMap((fact) => factProblems(fact, today))).toEqual([]);
+    expect(facts.map(({ source }) => source).filter((source) => !/^AB#\d+$/.test(source) && !existsSync(source))).toEqual([]);
+  });
+
+  test("a fact with no source or with a wrong date is refused", () => {
+    const facts = factsOf("| Fact | Source | Checked |\n|---|---|---|\n| One \\| two | | 2026-12-01 |\n| Later | a.ts | 2999-01-01 |\n| Never | a.ts | soon |");
+    expect(facts[0]!.fact).toBe("One | two");
+    expect(facts.map((fact) => factProblems(fact, "2026-12-31").length)).toEqual([1, 1, 1]);
+  });
+});
+
+const analysis: Analysis = {
+  summary: "Prices changed",
+  items: [{ id: 7, title: "New discount" }, { id: 8, title: "New text" }],
+  impacts: [
+    { id: "I1", what: "The total", because: ["src/price.ts:10-12"], risk: "high", reason: "Money", item: 7 },
+    { id: "I2", what: "The order screen", because: ["src/price.ts"], risk: "low", reason: "It shows the total" },
+  ],
+  ignored: [{ file: "README.md", reason: "Documentation" }],
+  notChecked: [],
+};
+const changed = ["src/price.ts", "README.md"];
+const scenario = { title: "Total", module: "Orders", who: "agent", why: "It is a calculation", steps: ["Buy"], expected: "$10" } as const;
+const plan: Plan = {
+  before: ["Total of order 1"],
+  scenarios: [{ ...scenario, steps: ["Buy"], id: "S1", impact: "I1", item: 7 }, { ...scenario, steps: ["Look"], id: "S2", impact: "I2", related: [7], who: "person" }],
+  skipped: [{ item: 8, reason: "Only a text" }],
+};
+
+describe("test session", () => {
+  test("a complete analysis and plan have no problems", () => {
+    expect(analysisProblems(analysis, changed)).toEqual([]);
+    expect(planProblems(plan, analysis)).toEqual([]);
+  });
+
+  test("every changed file needs an impact or a reason, and no other file can be used", () => {
+    expect(analysisProblems(analysis, [...changed, "src/new.ts"])).toEqual([expect.stringContaining("src/new.ts changed, but")]);
+    expect(analysisProblems(analysis, ["src/price.ts"])).toEqual(["README.md is not one of the changed files"]);
+    expect(analysisProblems({ ...analysis, impacts: [{ ...analysis.impacts[0], because: [] }] }, ["README.md"])).toEqual(["I1 does not say which change led to it"]);
+  });
+
+  test("a wrong field is named", () => {
+    const wrong = { ...analysis, impacts: [{ ...analysis.impacts[0], risk: "huge", extra: 1 }] };
+    expect(analysisProblems(wrong, changed)).toEqual(['analysis, impacts 1: unknown field "extra"', 'analysis, impacts 1: "risk" must be one of: high, medium, low']);
+    expect(planProblems(null, analysis)).toEqual(["plan must be an object"]);
+  });
+
+  test("every impact and every item needs a test", () => {
+    expect(planProblems({ ...plan, scenarios: [plan.scenarios[1]], skipped: [] }, analysis)).toEqual([
+      "Impact I1 has no scenario",
+      "Item 7 has no scenario of its own and no reason to skip it",
+      "Item 8 has no scenario of its own and no reason to skip it",
+    ]);
+    expect(planProblems({ ...plan, scenarios: [...plan.scenarios, plan.scenarios[0]] }, analysis)).toEqual(["S1 is used more than once"]);
+  });
+
+  test("the plan says who tests each scenario, and why", () => {
+    const page = planPage({ product: "x", version: "1.0.0" } as Session, plan);
+    expect(page.indexOf("## For the person")).toBeLessThan(page.indexOf("### S2. Total"));
+    expect(page.indexOf("## For the agent")).toBeLessThan(page.indexOf("### S1. Total"));
+    expect(page).toContain("Item 7, impact I1. It is a calculation");
+  });
+
+  test("each scenario is in exactly one task: in its item, or in its module of the version", () => {
+    const tasks = tasksOf({ version: "1.1.0" } as Session, analysis, plan);
+    const parent = "Release testing: version 1.1.0";
+    expect(tasks).toEqual([
+      { parent: 7, title: "Test: New discount", related: [], scenarios: ["S1"] },
+      { parent, title: "Test Orders", related: [7], scenarios: ["S2"] },
+      { parent, title: "Write the release notes and attach the final report", related: [], scenarios: [] },
+    ]);
+  });
+
+  test("a result needs evidence inside the folder, and a note when it did not pass", () => {
+    const result: Result = { scenario: "S1", result: "passed", by: "agent", at: "", evidence: ["evidence/a.png"] };
+    expect(resultProblems(result, plan, () => true)).toEqual([]);
+    expect(resultProblems({ ...result, evidence: [] }, plan, () => true)).toHaveLength(1);
+    expect(resultProblems(result, plan, () => false)).toHaveLength(1);
+    for (const file of ["../a.png", "C:/a.png", "/a.png"]) expect(resultProblems({ ...result, evidence: [file] }, plan, () => true)).toHaveLength(1);
+    expect(resultProblems({ ...result, result: "failed" }, plan, () => true)).toEqual(['A result "failed" needs a note that explains it']);
+    expect(resultProblems({ ...result, result: "blocked", evidence: [], note: "No access" }, plan, () => true)).toEqual([]);
+  });
+
+  test("the last result counts, and the status says what is missing and for whom", () => {
+    const at = { by: "agent", at: "", evidence: [] } as const;
+    const status = statusOf(plan, [{ ...at, evidence: [], scenario: "S1", result: "failed" }, { ...at, evidence: [], scenario: "S1", result: "passed" }]);
+    expect(status).toMatchObject({ total: 2, tested: 1, results: { passed: ["S1"], failed: [] } });
+    expect(status.missing.map(({ id, who }) => `${id} ${who}`)).toEqual(["S2 person"]);
+  });
+});
+
+describe("check of a document", () => {
+  // Built from parts, so this file does not look like it has a real token.
+  const token = ["ghp", "a1B2c3D4e5F6g7H8i9J0k1L2"].join("_");
+
+  test.each([
+    ["local path", "Saved in C:\\Users\\ana\\report.pdf"],
+    ["local path", "Saved in D:/work/report.pdf"],
+    ["local path", "See /home/ana/report.pdf"],
+    ["email", "Sent to ana.silva@company.com.br"],
+    ["password or token", "Password: Abc12345"],
+    ["password or token", "| senha | x |\nsenha = segredo"],
+    ["password or token", `Used ${token} in the call`],
+    ["password or token", "postgres://admin:hunter2@db:5432/app"],
+    ["personal document", "CPF 123.456.789-09"],
+  ])("finds a %s in %j", (kind, text) => {
+    expect(findSensitive(text).map((finding) => finding.kind)).toEqual([kind]);
+  });
+
+  test.each([
+    "Open https://assertyard.vercel.app/users/new and sign in",
+    "Read docs/versions.md and src/lib/pricing.ts",
+    "The account ana@example.com was used",
+    "Password: required",
+    "Password: whatever the person typed before",
+    "password: ********",
+    "postgres://postgres:***@localhost:5432/postgres",
+    "Version 1.2.3, ratio 10:30, time 12:45:00",
+  ])("accepts %j", (text) => {
+    expect(findSensitive(text)).toEqual([]);
+  });
+
+  test("gives the line and never the value", () => {
+    expect(findSensitive("Title\n\nToken: abc123def")).toEqual([{ line: 3, kind: "password or token" }]);
+  });
+});
+
+test("a new skill file is on the board at the next visit, in the order of the work", async () => {
+  const root = mkdtempSync(join(tmpdir(), "skills-"));
+  const add = (folder: string, name: string) => {
+    mkdirSync(join(root, name));
+    writeFileSync(join(root, name, "SKILL.md"), read(folder));
+  };
+  try {
+    add("check-document", "a-report");
+    expect((await listSkills(root)).map(({ name }) => name)).toEqual(["a-report"]);
+    add("analyse-branch", "b-analysis");
+    expect((await listSkills(root)).map(({ name }) => name)).toEqual(["b-analysis", "a-report"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the board is off in the live site unless a setting turns it on", () => {
+  expect(isBoardOn({ NODE_ENV: "production" })).toBe(false);
+  expect(isBoardOn({ NODE_ENV: "production", QA_BOARD: "" })).toBe(false);
+  expect(isBoardOn({ NODE_ENV: "production", QA_BOARD: "on" })).toBe(true);
+  expect(isBoardOn({ NODE_ENV: "development" })).toBe(true);
+});

@@ -1,0 +1,67 @@
+# QA board
+
+AI skills for the work of a QA analyst, from the analysis of a branch to what was learned. Each skill is a file with the steps that a good analyst follows, so the whole team works the same way. The scripts check what the agent writes, so a gap is found by code and not by luck.
+
+| Skill | What it delivers |
+|---|---|
+| [analyse-branch](skills/analyse-branch/SKILL.md) | What to test, with the risk and the change behind each item |
+| [plan-tests](skills/plan-tests/SKILL.md) | A plan split between the agent and the person, and the tasks to create |
+| [check-document](skills/check-document/SKILL.md) | Paths, emails, passwords and tokens that must leave a document |
+| [learn-product](skills/learn-product/SKILL.md) | New facts about a product, for a person to approve |
+| [product-assertyard](skills/product-assertyard/SKILL.md) | What is known about Assertyard. The other skills load it |
+
+## See the board
+
+```bash
+npm run dev     # then open http://localhost:3000/qa-board
+```
+
+The page reads these files at each visit. The live site does not have it, unless `QA_BOARD=on` is set there.
+
+## Use the skills
+
+They need [Claude Code](https://code.claude.com/docs), Git and Node 24.
+
+```bash
+claude --plugin-dir ./qa-board
+```
+
+To use them in another project, install them from this repository:
+
+```text
+/plugin install qa --marketplace jmartinezfjr/assertyard
+```
+
+Then ask for a skill, for example `/qa:analyse-branch main feature/versions assertyard 1.1.0`. The board builds this command for you.
+
+## A test session is a folder
+
+The work of a version lives in `qa-sessions/<product>-<version>`, so another conversation or another person can continue it. Git ignores this folder, because screenshots can have private data.
+
+| File | What it has |
+|---|---|
+| `session.json` | The product, the version and the two branches |
+| `analysis.json`, `analysis.md` | Impacts, and the changed files that need no test |
+| `plan.json`, `plan.md` | Scenarios, who tests each one and why |
+| `tasks.md` | The tasks to create in the backlog, after a person approves them |
+| `results.jsonl` | One line for each result, with who tested and the evidence. A retest is a new line |
+| `evidence/` | Screenshots, answers and logs |
+| `decisions.md` | Who decided what, and why |
+
+`node qa-board/scripts/session.ts check <folder>` refuses:
+
+- a changed file that no impact and no reason mentions
+- an impact that points to a file that did not change, or that has no scenario
+- a backlog item with no test of its own and no reason for that
+
+## Add a skill
+
+1. Copy the folder of a skill and keep the same sections. The page is made from them.
+2. Choose its stage: analyse, plan, prepare, test, report, release or learn.
+3. Keep the line that loads [rules.md](rules.md). The rules of the team are only there.
+4. Run `npm run test:unit`. It names what is missing.
+
+## Known limits
+
+- The check of a document finds patterns, not meaning. Names of people and what is inside pictures need a person.
+- The scripts prove that the analysis is complete, not that it is right. Next, the [known defects](../docs/test-strategy.md#do-the-tests-notice-a-bug) will measure how many problems it finds.

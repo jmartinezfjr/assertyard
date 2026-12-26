@@ -62,6 +62,7 @@ npm run test:e2e
 
 - [Test strategy](docs/test-strategy.md)
 - [Test history](docs/test-history.md): every test in every run, as public data
+- [QA board](qa-board/README.md): AI skills for the work of a QA analyst, with a page to choose them
 - [Technical decisions](docs/decisions.md)
 - [Publishing](docs/publishing.md)
 - [Versions](docs/versions.md) and [changelog](CHANGELOG.md)

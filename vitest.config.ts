@@ -8,7 +8,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/lib/**", "src/contracts/**", "src/server/**"],
-      exclude: ["src/lib/api-client.ts", "src/server/current-user.ts"], // Browser and page code, covered by the E2E tests.
+      exclude: ["src/lib/api-client.ts", "src/server/current-user.ts", "src/server/qa-board.ts"], // Browser and page code, covered by the E2E tests.
       reporter: ["text", "html", "json-summary"],
     },
     projects: [

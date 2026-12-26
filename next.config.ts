@@ -8,6 +8,8 @@ const securityHeaders = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Without this, `next dev` writes files in the repository.
+  agentRules: false,
   serverExternalPackages: ["@electric-sql/pglite"],
   headers: async () => [{ source: "/(.*)", headers: securityHeaders }],
 };

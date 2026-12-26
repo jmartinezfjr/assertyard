@@ -12,3 +12,6 @@ test-results/
 site/
 reports/
 .vitest/
+
+# Test sessions can have screenshots of private data.
+qa-sessions/
