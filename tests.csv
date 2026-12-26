@@ -3690,3 +3690,272 @@ run_id,attempt,level,file,test,result,milliseconds,retries
 52010297130,1,End to end,tests/e2e/sign-in.spec.ts,the owner's page exists only at its secret address,passed,562,0
 52010297130,1,End to end,tests/e2e/users.spec.ts,"an admin gives access, changes the role and takes it away",passed,1925,0
 52010297130,1,End to end,tests/e2e/users.spec.ts,an admin cannot change their own access,passed,550,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > accepts priceCents = 1,passed,5,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > accepts priceCents = 1000000,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > accepts stock = 0,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > accepts stock = 9999,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > accepts name = ""a""",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > accepts name = ""aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa""",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > accepts sku = ""ABC""",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > accepts sku = ""AAAAAAAAAAAAAAAAAAAA""",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = 0,passed,1,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = 1000001,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = 10.5,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = null,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > rejects stock = -1,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > rejects stock = 10000,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > rejects name = """"",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > rejects name = "" """,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > rejects name = undefined,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > rejects name = ""aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa""",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > rejects sku = ""AB""",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > rejects sku = ""AAAAAAAAAAAAAAAAAAAAA""",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > rejects sku = ""key-001""",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > rejects category = ""Food""",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product rules > names every wrong field at once, including unknown ones",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,product rules > removes spaces around the name,passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,product query > fills in the defaults,passed,1,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product query > rejects {""page"":""0""}",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product query > rejects {""page"":""abc""}",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product query > rejects {""pageSize"":""51""}",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product query > rejects {""sort"":""color""}",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product query > rejects {""category"":""Food""}",passed,0,0
+52013252815,1,Unit,src/contracts/index.test.ts,"product query > rejects {""color"":""red""}",passed,0,0
+52013252815,1,Unit,src/contracts/openapi.test.ts,documents exactly the endpoints that exist,passed,5,0
+52013252815,1,Unit,src/contracts/openapi.test.ts,describes the product body with its limits,passed,17,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""19.99"" as 1999 cents",passed,1,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""0.01"" as 1 cents",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""5"" as 500 cents",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""5.5"" as 550 cents",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""10000.00"" as 1000000 cents",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > reads "" 12.30 "" as 1230 cents",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""0"" as 0 cents",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > rejects """"",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""abc""",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""-10""",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1.999""",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1,50""",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1e3""",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > rejects "".5""",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""5.""",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""$5""",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1 000""",passed,0,0
+52013252815,1,Unit,src/lib/money.test.ts,showing prices > groups thousands and always shows two decimals,passed,30,0
+52013252815,1,Unit,src/lib/money.test.ts,showing prices > gives back the same value after a round trip through the form,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,adds up price times quantity,passed,2,0
+52013252815,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 49999 cents gets 0 off,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 50000 cents gets 2500 off,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 99999 cents gets 5000 off,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 100000 cents gets 10000 off,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,coupons > SAVE10 needs a subtotal of $100,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,coupons > NOPE does not exist,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,coupons > save10 does not exist,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,coupons > toString does not exist,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,coupons > __proto__ does not exist,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,coupons > 20000 cents with coupon SAVE10 gets 10%,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,coupons > 60000 cents with coupon null gets 5%,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,coupons > 60000 cents with coupon SAVE10 gets 10%,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,coupons > 60000 cents with coupon FREESHIP gets 5%,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,coupons > 100000 cents with coupon SAVE10 gets 10%,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,shipping > 19999 cents with coupon null pays 1500,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,shipping > 20000 cents with coupon null pays 0,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,shipping > 20000 cents with coupon SAVE10 pays 1500,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,shipping > 100 cents with coupon FREESHIP pays 0,passed,0,0
+52013252815,1,Unit,src/lib/pricing.test.ts,"charges tax on goods and shipping, after the discount, rounding half a cent up",passed,1,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > pending to approved,passed,6,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > pending to rejected,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > pending to cancelled,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > pending to shipped,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > approved to approved,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > approved to rejected,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > approved to cancelled,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > approved to shipped,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > rejected to approved,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > rejected to rejected,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > rejected to cancelled,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > rejected to shipped,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > cancelled to approved,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > cancelled to rejected,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > cancelled to cancelled,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > cancelled to shipped,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > shipped to approved,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > shipped to rejected,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > shipped to cancelled,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > shipped to shipped,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,order steps > depend on who is asking,passed,1,0
+52013252815,1,Unit,src/lib/rules.test.ts,changing a user > is allowed while another admin remains,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,changing a user > cannot leave the workspace without an active admin,passed,0,0
+52013252815,1,Unit,src/lib/rules.test.ts,"changing a user > cannot change your own access or the owner's, but names are free",passed,0,0
+52013252815,1,Unit,src/server/security.test.ts,passwords > accepts only the right password,passed,120,0
+52013252815,1,Unit,src/server/security.test.ts,"passwords > never stores the password, and salts each hash",passed,32,0
+52013252815,1,Unit,src/server/security.test.ts,passwords > rejects a damaged hash instead of crashing,passed,0,0
+52013252815,1,Unit,src/server/security.test.ts,session cookie > cannot be read by scripts and is sent only over HTTPS when the site uses it,passed,15,0
+52013252815,1,Unit,src/server/security.test.ts,searches for % and _ as normal characters,passed,0,0
+52013252815,1,Unit,tests/unit/changelog.test.ts,release notes > have only the text of the version,passed,1,0
+52013252815,1,Unit,tests/unit/changelog.test.ts,"release notes > a version without notes is refused: ""1.1""",passed,1,0
+52013252815,1,Unit,tests/unit/changelog.test.ts,"release notes > a version without notes is refused: ""2.0.0""",passed,0,0
+52013252815,1,Unit,tests/unit/changelog.test.ts,"release notes > a version without notes is refused: """"",passed,0,0
+52013252815,1,Unit,tests/unit/changelog.test.ts,"release notes > the version of the app is the newest one in the changelog, and each change is complete",passed,1,0
+52013252815,1,Unit,tests/unit/history.test.ts,"test history > a run keeps its version, result and duration",passed,3,0
+52013252815,1,Unit,tests/unit/history.test.ts,test history > a run that has not finished is refused,passed,1,0
+52013252815,1,Unit,tests/unit/history.test.ts,test history > Vitest results become one row for each test,passed,1,0
+52013252815,1,Unit,tests/unit/history.test.ts,test history > Playwright results keep flaky tests and their retries,passed,1,0
+52013252815,1,Unit,tests/unit/history.test.ts,test history > results from before a repeated run are not counted twice,passed,1,0
+52013252815,1,Unit,tests/unit/history.test.ts,test history > new rows go to the end and the old ones stay the same,passed,1,0
+52013252815,1,Unit,tests/unit/history.test.ts,test history > a run is found by its number and attempt,passed,0,0
+52013252815,1,Unit,tests/unit/history.test.ts,"test history > commas, quotes and line breaks do not break the file",passed,0,0
+52013252815,1,Unit,tests/unit/history.test.ts,test history > a history with other columns is refused,passed,0,0
+52013252815,1,Integration,tests/integration/access.test.ts,"sessions > start, identify the user and end",passed,141,0
+52013252815,1,Integration,tests/integration/access.test.ts,sessions > store neither the token nor the password,passed,116,0
+52013252815,1,Integration,tests/integration/access.test.ts,sessions > block an account from one place after ten wrong passwords,passed,561,0
+52013252815,1,Integration,tests/integration/access.test.ts,sessions > do not count right passwords as failed attempts,passed,531,0
+52013252815,1,Integration,tests/integration/access.test.ts,guests > get their own data for two hours after the last use,passed,47,0
+52013252815,1,Integration,tests/integration/access.test.ts,"guests > lose everything when the time is over, and only they do",passed,157,0
+52013252815,1,Integration,tests/integration/access.test.ts,"the owner is permanent, and a new password ends the old sessions",passed,254,0
+52013252815,1,Integration,tests/integration/access.test.ts,"users > can sign in after being created, and lose access at once when deactivated",passed,187,0
+52013252815,1,Integration,tests/integration/access.test.ts,users > belong to one workspace,passed,89,0
+52013252815,1,Integration,tests/integration/access.test.ts,users > never end without an admin when two admins remove each other at the same time,passed,118,0
+52013252815,1,Integration,tests/integration/database.test.ts,migrations > do nothing the second time,passed,4,0
+52013252815,1,Integration,tests/integration/database.test.ts,migrations > leave no trace when something fails halfway,passed,54,0
+52013252815,1,Integration,tests/integration/database.test.ts,products > go through their whole life,passed,48,0
+52013252815,1,Integration,tests/integration/database.test.ts,products > cannot be reached from another workspace,passed,48,0
+52013252815,1,Integration,tests/integration/database.test.ts,"products > need a unique SKU, but only inside the same workspace",passed,47,0
+52013252815,1,Integration,tests/integration/database.test.ts,"products > can be searched, filtered, sorted and paged",passed,50,0
+52013252815,1,Integration,tests/integration/database.test.ts,products > stop at the workspace limit,passed,44,0
+52013252815,1,Integration,tests/integration/database.test.ts,"the rate limit blocks the extra request, then opens again in the next window",passed,5,0
+52013252815,1,Integration,tests/integration/orders.test.ts,placing an order charges the quoted price and takes the stock,passed,79,0
+52013252815,1,Integration,tests/integration/orders.test.ts,"a failed order changes nothing, even when only its last product is missing",passed,58,0
+52013252815,1,Integration,tests/integration/orders.test.ts,two people cannot buy the last units,passed,62,0
+52013252815,1,Integration,tests/integration/orders.test.ts,"rejecting or cancelling returns the stock, and approving does not",passed,86,0
+52013252815,1,Integration,tests/integration/orders.test.ts,the stock is returned only once when two people reject at the same time,passed,54,0
+52013252815,1,Integration,tests/integration/orders.test.ts,a viewer cannot see the orders of other people,passed,49,0
+52013252815,1,Integration,tests/integration/orders.test.ts,an old order keeps its price and name after the product changes or is deleted,passed,55,0
+52013252815,1,API,tests/api/auth.spec.ts,health reports the app and the database,passed,59,0
+52013252815,1,API,tests/api/auth.spec.ts,"a new workspace has an admin, a viewer and an end date",passed,175,0
+52013252815,1,API,tests/api/auth.spec.ts,signing in gives a token and a protected cookie,passed,218,0
+52013252815,1,API,tests/api/auth.spec.ts,a wrong password and an unknown email get the same answer,passed,292,0
+52013252815,1,API,tests/api/auth.spec.ts,invalid credentials name the wrong fields,passed,28,0
+52013252815,1,API,tests/api/auth.spec.ts,the token stops working after signing out,passed,229,0
+52013252815,1,API,tests/api/auth.spec.ts,the OpenAPI file is public,passed,39,0
+52013252815,1,API,tests/api/auth.spec.ts,a guest gets in without an account and can change data,passed,94,0
+52013252815,1,API,tests/api/auth.spec.ts,another site cannot send changes from the visitor's browser,passed,18,0
+52013252815,1,API,tests/api/orders.spec.ts,an order goes from the customer to shipping,passed,368,0
+52013252815,1,API,tests/api/orders.spec.ts,"{""STO-003"":1} with coupon none costs 3163 cents",passed,214,0
+52013252815,1,API,tests/api/orders.spec.ts,"{""STO-003"":1} with coupon freeship costs 1468 cents",passed,202,0
+52013252815,1,API,tests/api/orders.spec.ts,"{""AUD-001"":1} with coupon SAVE10 costs 14915 cents",passed,146,0
+52013252815,1,API,tests/api/orders.spec.ts,"{""DSP-001"":2} with coupon none costs 70636 cents",passed,154,0
+52013252815,1,API,tests/api/orders.spec.ts,"{""DSP-001"":4} with coupon SAVE10 costs 133837 cents",passed,163,0
+52013252815,1,API,tests/api/orders.spec.ts,steps follow the rules of the order and of each role,passed,289,0
+52013252815,1,API,tests/api/orders.spec.ts,a viewer sees only their own orders,passed,276,0
+52013252815,1,API,tests/api/orders.spec.ts,invalid orders are refused,passed,184,0
+52013252815,1,API,tests/api/orders.spec.ts,orders need a session,passed,26,0
+52013252815,1,API,tests/api/practice.spec.ts,"the delay is the one requested, up to a limit",passed,521,0
+52013252815,1,API,tests/api/practice.spec.ts,status 200 is returned on request,passed,11,0
+52013252815,1,API,tests/api/practice.spec.ts,status 404 is returned on request,passed,8,0
+52013252815,1,API,tests/api/practice.spec.ts,status 418 is returned on request,passed,18,0
+52013252815,1,API,tests/api/practice.spec.ts,status 503 is returned on request,passed,10,0
+52013252815,1,API,tests/api/practice.spec.ts,"statuses without a body, and invalid ones",passed,23,0
+52013252815,1,API,tests/api/products.spec.ts,"an admin creates, reads, replaces and deletes a product",passed,148,0
+52013252815,1,API,tests/api/products.spec.ts,"the list is filtered, sorted and paged",passed,122,0
+52013252815,1,API,tests/api/products.spec.ts,an invalid query names the wrong parameter,passed,132,0
+52013252815,1,API,tests/api/products.spec.ts,permissions > GET /api/v1/products needs a session,passed,9,0
+52013252815,1,API,tests/api/products.spec.ts,permissions > POST /api/v1/products needs a session,passed,9,0
+52013252815,1,API,tests/api/products.spec.ts,permissions > POST /api/v1/products is forbidden to a viewer,passed,149,0
+52013252815,1,API,tests/api/products.spec.ts,permissions > GET /api/v1/products/{id} needs a session,passed,11,0
+52013252815,1,API,tests/api/products.spec.ts,permissions > PUT /api/v1/products/{id} needs a session,passed,24,0
+52013252815,1,API,tests/api/products.spec.ts,permissions > PUT /api/v1/products/{id} is forbidden to a viewer,passed,135,0
+52013252815,1,API,tests/api/products.spec.ts,permissions > DELETE /api/v1/products/{id} needs a session,passed,11,0
+52013252815,1,API,tests/api/products.spec.ts,permissions > DELETE /api/v1/products/{id} is forbidden to a viewer,passed,131,0
+52013252815,1,API,tests/api/products.spec.ts,permissions > an invalid token is refused,passed,13,0
+52013252815,1,API,tests/api/products.spec.ts,invalid input > wrong values are all reported and nothing is saved,passed,137,0
+52013252815,1,API,tests/api/products.spec.ts,invalid input > a repeated SKU is a conflict,passed,125,0
+52013252815,1,API,tests/api/products.spec.ts,invalid input > broken JSON is refused,passed,140,0
+52013252815,1,API,tests/api/products.spec.ts,invalid input > other content types are refused,passed,141,0
+52013252815,1,API,tests/api/products.spec.ts,invalid input > a huge body is refused,passed,127,0
+52013252815,1,API,tests/api/products.spec.ts,invalid input > an id that is not a UUID is not found,passed,134,0
+52013252815,1,API,tests/api/users.spec.ts,"a new user signs in, changes role and loses access",passed,313,0
+52013252815,1,API,tests/api/users.spec.ts,the rules that keep a workspace manageable,passed,190,0
+52013252815,1,API,tests/api/users.spec.ts,"a viewer cannot manage users, not even their own role",passed,151,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/ does not scroll sideways on a phone,passed,459,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/api-docs does not scroll sideways on a phone,passed,812,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/practice does not scroll sideways on a phone,passed,648,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/practice/sign-in does not scroll sideways on a phone,passed,508,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/practice/forms does not scroll sideways on a phone,passed,600,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/practice/buttons does not scroll sideways on a phone,passed,480,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/practice/dialogs does not scroll sideways on a phone,passed,497,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/practice/tables does not scroll sideways on a phone,passed,526,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/practice/drag-and-drop does not scroll sideways on a phone,passed,500,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/practice/waiting does not scroll sideways on a phone,passed,516,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/practice/frames does not scroll sideways on a phone,passed,694,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/practice/files does not scroll sideways on a phone,passed,524,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/products does not scroll sideways on a phone,passed,499,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/orders does not scroll sideways on a phone,passed,490,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/orders/new does not scroll sideways on a phone,passed,539,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,/users does not scroll sideways on a phone,passed,474,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > / follows the accessibility rules,passed,1111,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /api-docs follows the accessibility rules,passed,1187,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice follows the accessibility rules,passed,794,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/sign-in follows the accessibility rules,passed,772,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/forms follows the accessibility rules,passed,900,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/buttons follows the accessibility rules,passed,784,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/dialogs follows the accessibility rules,passed,746,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/tables follows the accessibility rules,passed,932,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/drag-and-drop follows the accessibility rules,passed,731,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/waiting follows the accessibility rules,passed,791,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/frames follows the accessibility rules,passed,1991,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/files follows the accessibility rules,passed,674,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /products follows the accessibility rules,passed,1206,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /orders follows the accessibility rules,passed,954,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /orders/new follows the accessibility rules,passed,1052,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /users follows the accessibility rules,passed,898,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,light theme > a form with errors follows the accessibility rules,passed,968,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > / follows the accessibility rules,passed,730,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /api-docs follows the accessibility rules,passed,832,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice follows the accessibility rules,passed,742,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/sign-in follows the accessibility rules,passed,738,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/forms follows the accessibility rules,passed,900,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/buttons follows the accessibility rules,passed,754,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/dialogs follows the accessibility rules,passed,757,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/tables follows the accessibility rules,passed,776,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/drag-and-drop follows the accessibility rules,passed,751,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/waiting follows the accessibility rules,passed,781,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/frames follows the accessibility rules,passed,2062,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/files follows the accessibility rules,passed,690,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /products follows the accessibility rules,passed,1035,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /orders follows the accessibility rules,passed,889,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /orders/new follows the accessibility rules,passed,1014,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /users follows the accessibility rules,passed,857,0
+52013252815,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > a form with errors follows the accessibility rules,passed,957,0
+52013252815,1,End to end,tests/e2e/orders.spec.ts,"a customer buys with a coupon, and an admin approves and ships",passed,1563,0
+52013252815,1,End to end,tests/e2e/orders.spec.ts,rejecting needs a reason and returns the stock,passed,1102,0
+52013252815,1,End to end,tests/e2e/orders.spec.ts,the cart respects stock and coupon rules,passed,635,0
+52013252815,1,End to end,tests/e2e/orders.spec.ts,someone else buys the last unit first,passed,1943,0
+52013252815,1,End to end,tests/e2e/orders.spec.ts,an admin who decides late sees what already happened,passed,1983,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,buttons and keys,passed,824,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,dialogs and tabs,passed,4001,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,tables,passed,419,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,drag and drop,passed,313,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,waiting,passed,3070,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,files,passed,486,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,forms > registration,passed,719,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,forms > other controls,passed,423,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,forms > city with suggestions,passed,481,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,frames > three layers,passed,649,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,frames > slow content,passed,2962,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,frames > a reload in the middle,passed,1690,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,frames > two that look the same,passed,418,0
+52013252815,1,End to end,tests/e2e/practice.spec.ts,"frames > shadow DOM, with and without a frame",passed,608,0
+52013252815,1,End to end,tests/e2e/products.spec.ts,"an admin creates, edits and deletes a product",passed,1017,0
+52013252815,1,End to end,tests/e2e/products.spec.ts,the form explains each mistake and keeps what was typed,passed,719,0
+52013252815,1,End to end,tests/e2e/products.spec.ts,"a server failure is shown, and trying again works",passed,774,0
+52013252815,1,End to end,tests/e2e/products.spec.ts,"products can be searched, sorted and paged",passed,947,0
+52013252815,1,End to end,tests/e2e/products.spec.ts,a viewer sees products but no way to change them,passed,436,0
+52013252815,1,End to end,tests/e2e/sign-in.spec.ts,a visitor starts working without seeing a sign-in screen,passed,587,0
+52013252815,1,End to end,tests/e2e/sign-in.spec.ts,"a guest keeps the changes after a reload, and starts over on request",passed,834,0
+52013252815,1,End to end,tests/e2e/sign-in.spec.ts,an ended session is explained instead of losing data silently,passed,590,0
+52013252815,1,End to end,tests/e2e/sign-in.spec.ts,practice accounts sign in and out,passed,793,0
+52013252815,1,End to end,tests/e2e/sign-in.spec.ts,a failed sign-in explains why,passed,624,0
+52013252815,1,End to end,tests/e2e/sign-in.spec.ts,the owner's page exists only at its secret address,passed,401,0
+52013252815,1,End to end,tests/e2e/users.spec.ts,"an admin gives access, changes the role and takes it away",passed,1789,0
+52013252815,1,End to end,tests/e2e/users.spec.ts,an admin cannot change their own access,passed,516,0
+52013252815,1,End to end,tests/e2e/version.spec.ts,every page shows which version is running,passed,337,0
