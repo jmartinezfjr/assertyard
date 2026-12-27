@@ -46,3 +46,4 @@ run_id,attempt,workflow,event,branch,commit,result,started_at,seconds
 52033848710,1,CI,pull_request,feature/proof-on-the-screen,75a858c,cancelled,2026-12-27T00:49:09Z,149
 52034090678,1,CI,pull_request,feature/proof-on-the-screen,24db13a,success,2026-12-27T00:51:15Z,177
 52034490096,1,CI,pull_request,feature/proof-on-the-screen,fa560b4,success,2026-12-27T00:54:53Z,181
+52034943803,1,Smoke,deployment_status,main,ac3b72a,success,2026-12-27T00:59:14Z,46
