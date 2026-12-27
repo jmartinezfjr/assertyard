@@ -35,6 +35,19 @@ test("a finished analysis stays right when the branch receives more commits, and
   expect(session("status", "s")).toContain("version has other commits now");
 });
 
+test("the status says the next step after every scenario has a result", () => {
+  const scenario = { id: "S1", impact: "I1", title: "x", module: "x", who: "person", why: "x", steps: ["x"], expected: "x" };
+  writeFileSync(join(folder, "s/plan.json"), JSON.stringify({ before: [], scenarios: [scenario], skipped: [] }));
+  expect(session("status", "s")).not.toContain("Next:");
+  writeFileSync(join(folder, "s/evidence/S1.md"), "It worked");
+  session("result", "s", "S1", "passed", "--by", "person", "--screen", "--evidence", "evidence/S1.md");
+  expect(session("status", "s")).toContain("Next: say what to automate");
+  writeFileSync(join(folder, "s/automation.json"), "{}");
+  expect(session("status", "s")).toContain("Next: suggest the release notes");
+  writeFileSync(join(folder, "s/release-notes.md"), "x");
+  expect(session("status", "s")).not.toContain("Next:");
+});
+
 test("after an update, the new commits need an analysis too", () => {
   commit("stock.ts");
   expect(session("update", "s")).toContain("Change stock.ts");

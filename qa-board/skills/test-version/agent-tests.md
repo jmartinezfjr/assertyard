@@ -52,4 +52,4 @@ A plan has only what somebody thought of. After the scenarios with high risk, ex
 - use the limits: zero, one, the maximum and one more
 - use the rows of the **checks list** that match the change
 
-Stop after about 15 actions with nothing new. When you find something, add a scenario to `plan.json` with `"exploratory": true`, run **check**, and record its result. Exploring with nothing found is also a result: record what you tried.
+Exploring is a round of its own, so the person chooses it. Stop after about 15 actions with nothing new. When you find something, add a scenario to `plan.json` with `"exploratory": true`, run **check**, and record its result. Exploring with nothing found is also a result: record what you tried.

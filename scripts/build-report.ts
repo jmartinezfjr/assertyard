@@ -43,6 +43,8 @@ const failed = rows.reduce((sum, row) => sum + row.failed, 0);
 const outcomes: (Outcome | undefined)[] = await Promise.all(
   DEFECTS.map(({ id }) => (existsSync(`results/defect-${id}.json`) ? read(`results/defect-${id}.json`) : undefined)),
 );
+/** A job that did not start, such as one with no database, says nothing about the tests. */
+const measured = outcomes.filter(Boolean).length;
 const noticed = outcomes.filter((outcome) => outcome?.noticedBy.length).length;
 const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_RUN_ID } = process.env;
 const repo = GITHUB_REPOSITORY && `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}`;
@@ -60,7 +62,7 @@ function defectRow({ title, rule }: (typeof DEFECTS)[number], outcome: Outcome |
 }
 
 const defects = outcomes.some(Boolean)
-  ? `<h2 id="defects">${noticed} of ${DEFECTS.length} known defects were noticed</h2>
+  ? `<h2 id="defects">${noticed} of ${measured} known defects were noticed${measured < DEFECTS.length ? `, ${DEFECTS.length - measured} not measured` : ""}</h2>
 <p>A green suite proves little. So the pipeline breaks one rule at a time in a temporary copy of the code and runs every test again. If no test fails, the pipeline fails. The live site never has these defects.</p>
 <div class="scroll"><table class="defects">
 <thead><tr><th>Defect</th><th>Failed tests</th></tr></thead>

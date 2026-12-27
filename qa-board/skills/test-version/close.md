@@ -42,8 +42,26 @@ For a new feature, or a rule that changed, write `documentation.md` in the sessi
 
 A rule that nobody confirmed is a question of the plan, not a row here.
 
-## 3. Check and finish
+## 3. Release notes
+
+Write `release-notes.md` in the session folder: the text that you suggest for this version. Use the format, the language and the order of the last release notes of the product. With none, use a short summary, the changes, the known problems and what to do before the update.
+
+- Write what a person who uses the product will notice, and not what changed in the code.
+- Promise only what a test confirmed. If a scenario showed something else, correct the sentence.
+- **Known problems** has each failure that is still open, with its item in the backlog, how to work around it, and if it is new in this version. A failure with no item yet is written without a number, and you say so to the person.
+- Leave out what helps an attacker, such as how to pass a limit that is not corrected yet.
+- If the version already has published notes, say what you would correct in them and why.
+
+It is a suggestion. The person decides what is published, and where.
+
+## 4. Check and finish
 
 Run **check**, then **status**, which writes `results.md`, and **check-document** with every page and evidence of the session. Correct what they report. Stop what you started, by its process id, and delete only the data that you created.
 
-Tell the person, in this order: what failed and its cause, **what was not proved on the screen, with the reason and the other proof**, what nobody tested, the questions that need an answer, and what to automate first. Say if you would release this version, and what would change your mind. The person decides.
+Tell the person, in this order: what failed and its cause, **what was not proved on the screen, with the reason and the other proof**, what nobody tested, the questions that need an answer, and what to automate first. Say if you would release this version, and what would change your mind. Say it only here: before the last round, it can still change. Show the text of the release notes in the answer.
+
+Then ask what comes next, as in [route.md](route.md), with the option that you recommend first:
+
+- create the bugs that are not in the backlog yet, after you show their text
+- change or use the release notes
+- keep what was learned about the product: `/qa:learn-product <product> <session folder>`
