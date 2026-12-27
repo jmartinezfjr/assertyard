@@ -46,7 +46,7 @@ The agent proved the silent risk by running the smoke test with a wrong commit. 
 
 1. Read `$session/session.json` and `$session/analysis.json`. If a skill named `product-<product>` exists, load it. If the analysis is missing, say so and stop. If the plan already exists, run the `status` command of step 10, say what is missing and who tests it, and continue from there.
 2. Write the scenarios. Each impact needs at least one, and a high risk usually needs more than one: the normal case, the limit and what must be refused.
-   Write the steps as a person does them on the screen, whenever the product shows the effect there. Use the API or the database only for what the screen cannot show.
+   Write the steps as a person does them on the screen, whenever the product shows the effect there. Use the API or the database for what the screen cannot show. The steps say what must be proved, not what comes first: whoever tests chooses the check that finds a problem soonest.
 3. Say who tests each scenario:
    - **agent:** API, database, logs, calculations, and what an automated browser can prove
    - **person:** signing in with a password or a code, reading an email, and deciding whether a screen is clear and looks right

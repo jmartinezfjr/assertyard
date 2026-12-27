@@ -69,8 +69,8 @@ The files of this skill use these short names:
 3. Give the first answer quickly. The person should start before you do:
    - the version and the environment, in one line
    - **the first scenario of the person:** where to go, what to do and what must happen
-   - which scenarios you are starting now
-4. Test your scenarios as in [agent-tests.md](agent-tests.md), from the highest risk to the lowest. Prove on the screen everything that a person can see. Record each result when you have it, not at the end.
+   - which scenarios you are starting now, with the first check of each one and why: code, API, database, logs or screen
+4. Test your scenarios as in [agent-tests.md](agent-tests.md), from the highest risk to the lowest. For each one, choose the check that can find a problem soonest. The screen is the last proof of what a person can see, not always the first step. Record each result when you have it, not at the end.
 5. Work with the person as in [person.md](person.md). A message from the person comes before your next scenario. Run what is slow in the background, so you can answer.
 6. When something fails, yours or theirs, look for the cause as in [cause.md](cause.md). Do not correct the product.
 7. When every scenario has a result, or when the person wants to stop, close the session as in [close.md](close.md).
