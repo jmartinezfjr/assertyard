@@ -1,6 +1,6 @@
 import type { User } from "@/contracts";
 import type { Db } from "./db";
-import { clearLimit, enforceLimit } from "./rate-limit";
+import { clearLimit, enforceLimit, type Limit } from "./rate-limit";
 import { hashPassword, randomToken, sha256, verifyPassword } from "./password";
 import { createWorkspace, WORKSPACE_HOURS } from "./workspaces";
 
@@ -15,7 +15,12 @@ export interface CurrentUser extends User {
 const HOUR = 3_600_000;
 const SESSION_HOURS = 24;
 const RENEW_AFTER = 5 * 60_000;
-const FAILED_LOGINS = { name: "failed-logins", max: 10, windowSeconds: 900 };
+const FAILED_LOGINS: Limit = {
+  name: "failed-logins",
+  max: 10,
+  windowSeconds: 900,
+  message: (wait) => `Too many wrong passwords. Wait ${wait} and try again. Until then, the right password is refused too.`,
+};
 
 const iso = (time: number) => new Date(time).toISOString();
 
@@ -45,15 +50,18 @@ async function findAccount(db: Db, email: string, now: number) {
 export async function logIn(db: Db, email: string, password: string, from = "local", now = Date.now()) {
   const address = email.toLowerCase();
   const attempt = sha256(`${from} ${address}`);
-  // Counted before the slow password check, so attempts that arrive together cannot pass the limit.
-  // Once it is full, even the right password is refused.
-  await enforceLimit(db, FAILED_LOGINS, attempt, now);
-  const account = await findAccount(db, address, now);
-  const valid = await verifyPassword(password, account?.hash ?? (await (decoy ??= hashPassword("decoy"))));
-  if (!account || !valid) return null;
-  // The right password starts the count again, so nobody is blocked by old mistakes.
-  await clearLimit(db, FAILED_LOGINS, attempt, now);
-  return startSession(db, account.user, false, now);
+  // The first query locks the count until the end, so attempts that arrive together wait in a queue.
+  // None can pass the limit, and a right password is never refused because of another one.
+  return db.transaction(async (tx) => {
+    // Once it is full, even the right password is refused.
+    await enforceLimit(tx, FAILED_LOGINS, attempt, now);
+    const account = await findAccount(tx, address, now);
+    const valid = await verifyPassword(password, account?.hash ?? (await (decoy ??= hashPassword("decoy"))));
+    if (!account || !valid) return null;
+    // The right password starts the count again, so nobody is blocked by old mistakes.
+    await clearLimit(tx, FAILED_LOGINS, attempt, now);
+    return startSession(tx, account.user, false, now);
+  });
 }
 
 /** Opens a new workspace and enters it straight away. */

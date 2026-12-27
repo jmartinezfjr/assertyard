@@ -14,6 +14,10 @@ export class SignInPage {
     return this.page.getByLabel("Password");
   }
 
+  get message() {
+    return this.page.getByRole("main").getByRole("alert");
+  }
+
   async goto() {
     await this.page.goto("/practice/sign-in");
   }

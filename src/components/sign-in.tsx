@@ -63,19 +63,23 @@ export function PracticeAccounts() {
   return (
     <>
       {accounts.length > 0 && (
-        <ul className="accounts" aria-label="Practice accounts">
-          {accounts.map(({ role, email, password }) => (
-            <li key={role}>
-              <h3>{role === "admin" ? "Admin, can change products" : "Viewer, can only look"}</h3>
-              <dl>
-                <dt>Email</dt>
-                <dd data-testid={`${role}-email`}>{email}</dd>
-                <dt>Password</dt>
-                <dd data-testid={`${role}-password`}>{password}</dd>
-              </dl>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p>These are two different accounts. One is enough to sign in. Use both to compare what each role can do.</p>
+          <ul className="accounts" aria-label="Practice accounts">
+            {accounts.map(({ role, email, password }) => (
+              <li key={role}>
+                <h3>{role === "admin" ? "Admin account" : "Viewer account"}</h3>
+                <p>{role === "admin" ? "Changes products, manages users and approves orders" : "Sees products and places orders"}</p>
+                <dl>
+                  <dt>Email</dt>
+                  <dd data-testid={`${role}-email`}>{email}</dd>
+                  <dt>Password</dt>
+                  <dd data-testid={`${role}-password`}>{password}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       {message && <p role="alert">{message}</p>}
       <button type="button" onClick={create} disabled={!hydrated || busy}>

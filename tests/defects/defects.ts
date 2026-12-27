@@ -108,8 +108,16 @@ export const DEFECTS: Defect[] = [
     title: "The right password is accepted after ten failed sign-ins",
     rule: "Ten failed sign-ins block the account, even for the right password",
     file: "src/server/sessions.ts",
-    find: "  await enforceLimit(db, FAILED_LOGINS, attempt, now);\n",
+    find: "    await enforceLimit(tx, FAILED_LOGINS, attempt, now);\n",
     replace: "",
+  },
+  {
+    id: "sign-ins-without-queue",
+    title: "A right password is refused when another one arrives with it",
+    rule: "Sign-ins of the same account from the same place wait in a queue",
+    file: "src/server/sessions.ts",
+    find: "return db.transaction(async (tx) => {",
+    replace: "return ((run: (tx: Db) => Promise<Awaited<ReturnType<typeof startSession>> | null>) => run(db))(async (tx) => {",
   },
   {
     id: "cookie-readable",
