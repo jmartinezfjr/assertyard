@@ -43,3 +43,4 @@ run_id,attempt,workflow,event,branch,commit,result,started_at,seconds
 52032447193,1,Smoke,deployment_status,main,f34ea22,success,2026-12-27T00:36:27Z,53
 52032402944,1,CI,push,main,f34ea22,failure,2026-12-27T00:36:02Z,571
 52032402944,2,CI,push,main,f34ea22,failure,2026-12-27T00:46:37Z,152
+52033848710,1,CI,pull_request,feature/proof-on-the-screen,75a858c,cancelled,2026-12-27T00:49:09Z,149
