@@ -22,7 +22,7 @@ export function CommandBuilder({ skill }: { skill: Pick<Skill, "name" | "fields"
   const [message, setMessage] = useState("");
   const [typed, setTyped] = useState<string | null>(null);
   const folder = folderOf(typed ?? (hydrated ? storage((store) => store.getItem(FOLDER)) : null) ?? "");
-  const command = commandOf(skill, values, hydrated ? navigator.language : undefined);
+  const command = commandOf(skill, values);
   const missing = skill.fields.filter(({ name }) => !values[name]?.trim());
 
   function open(event: MouseEvent) {

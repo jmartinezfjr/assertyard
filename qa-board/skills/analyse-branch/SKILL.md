@@ -44,8 +44,6 @@ One high risk was easy to miss: the smoke test reads the expected commit from a 
 
 **Before step 1, read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`.** Its rules apply to every step. If you cannot read it, stop and say so.
 
-The person sent: `/qa:analyse-branch $ARGUMENTS`
-
 ## Steps
 
 1. If a skill named `product-$product` exists, load it. It has the rules, the screens and the past bugs of the product.

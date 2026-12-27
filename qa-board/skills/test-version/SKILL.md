@@ -49,8 +49,6 @@ At the end, 6 scenarios already had an automated test, 2 became scripts to autom
 
 **Before step 1, read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`.** Its rules apply to every step. If you cannot read it, stop and say so.
 
-The person sent: `/qa:test-version $ARGUMENTS`
-
 ## Commands
 
 The files of this skill use these short names:

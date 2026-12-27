@@ -42,8 +42,6 @@ The agent proved the silent risk by running the smoke test with a wrong commit. 
 
 **Before step 1, read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`.** Its rules apply to every step. If you cannot read it, stop and say so.
 
-The person sent: `/qa:plan-tests $ARGUMENTS`
-
 ## Steps
 
 1. Read `$session/session.json` and `$session/analysis.json`. If a skill named `product-<product>` exists, load it. If the analysis is missing, say so and stop. If the plan already exists, run the `status` command of step 10, say what is missing and who tests it, and continue from there.

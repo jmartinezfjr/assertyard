@@ -26,8 +26,6 @@ describe("skills of the QA board", () => {
     expect(skill.example).not.toBe("EXAMPLE");
     expect(skill.useWhen.length * skill.needs.length * skill.delivers.length).toBeGreaterThan(0);
     expect(read(folder)).toContain("read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`");
-    // The language comes after the fields, so the skill must see the whole command.
-    expect(read(folder)).toContain(`/qa:${folder} $ARGUMENTS`);
     // Not every conversation runs a command inside a skill. The rules would arrive as a command and could be skipped.
     expect(read(folder)).not.toContain("!`");
   });
@@ -42,12 +40,6 @@ describe("skills of the QA board", () => {
   test("the command keeps a gap for each empty field and quotes a value with spaces", () => {
     const fields = ["base", "branch"].map((name) => ({ name, label: name, example: name }));
     expect(commandOf({ name: "analyse-branch", fields }, { branch: "my branch" })).toBe('/qa:analyse-branch <base> "my branch"');
-  });
-
-  test("the command asks for an answer in the language of the person, when it is not English", () => {
-    const skill = { name: "x", fields: [] };
-    expect(commandOf(skill, {}, "pt-BR")).toBe("/qa:x --language pt-BR");
-    expect(commandOf(skill, {}, "en-GB")).toBe("/qa:x");
   });
 
   test.each(folders)("%s links only to files that exist, and its other files need no value from the skill", (folder) => {
