@@ -186,7 +186,9 @@ jobs:
       - uses: actions/download-artifact@v8
         with: { pattern: "defect-*", path: results, merge-multiple: true }
       - run: npm run report
+      # When a run is repeated, the artifact of the first attempt is still there. With the same name, nothing is published.
       - uses: actions/upload-pages-artifact@v5
-        with: { path: site }
+        with: { path: site, name: "github-pages-${{ github.run_attempt }}" }
       - id: pages
         uses: actions/deploy-pages@v5
+        with: { artifact_name: "github-pages-${{ github.run_attempt }}" }

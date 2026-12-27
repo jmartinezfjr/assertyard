@@ -123,7 +123,8 @@ if (command === "start") {
     for (const [name, ids] of Object.entries(results)) if (ids.length) console.log(`${name}: ${ids.join(", ")}`);
     for (const { id, reason } of offScreen) console.log(`not on the screen: ${id}. ${reason ?? "Nobody said why. Prove it on the screen, or record it again with the reason"}`);
     for (const { id, who, title } of missing) console.log(`missing, ${who}: ${id} ${title}`);
-    if (!missing.length && !existsSync(path("automation.json"))) console.log("Next: say what to automate");
+    const next = [["automation.json", "say what to automate"], ["release-notes.md", "suggest the release notes"]].find(([file]) => !existsSync(path(file!)));
+    if (!missing.length && next) console.log(`Next: ${next[1]}`);
   }
 } else {
   stop(["Usage: session.ts <start|update|check|result|status> <folder> ..."]);

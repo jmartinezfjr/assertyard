@@ -6,7 +6,7 @@ AI skills for the work of a QA analyst, from the analysis of a branch to what wa
 |---|---|
 | [analyse-branch](skills/analyse-branch/SKILL.md) | What to test, with the risk and the change behind each item |
 | [plan-tests](skills/plan-tests/SKILL.md) | A plan split between the agent and the person, and the tasks to create |
-| [test-version](skills/test-version/SKILL.md) | A companion for the tests: it does its own, guides the person, finds the cause of a failure and says what to automate |
+| [test-version](skills/test-version/SKILL.md) | A companion for the tests: it suggests a route and the person chooses, it does its own tests and guides the person, and it ends with what to automate and the release notes |
 | [check-document](skills/check-document/SKILL.md) | Paths, emails, passwords and tokens that must leave a document |
 | [learn-product](skills/learn-product/SKILL.md) | New facts about a product, for a person to approve |
 | [product-assertyard](skills/product-assertyard/SKILL.md) | What is known about Assertyard. The other skills load it |
@@ -52,6 +52,7 @@ The work of a version lives in `qa-sessions/<product>-<version>`, so another con
 | `results.jsonl` | One line for each result, with who tested, the evidence and the origin of a failure. A retest is a new line |
 | `results.md` | The results for a person to read. It starts with what was not proved on the screen, and why |
 | `automation.json`, `automation.md` | What to automate, with a script, and the manual test cases, with the reason and the limits |
+| `release-notes.md` | The suggested notes of the version, with the problems that are still open |
 | `documentation.md` | What is now true about the product, with its proof |
 | `evidence/` | Screenshots, answers and logs |
 | `decisions.md` | Who decided what, and why |
