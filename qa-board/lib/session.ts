@@ -14,6 +14,10 @@ export interface Session {
   branch: string;
   /** The exact code that is tested. A branch can receive more commits during the session. */
   commits: { base: string; branch: string };
+  /** What the person typed, to look for new commits later. */
+  from?: { base: string; branch: string };
+  /** The folder of the code, when it is not the folder where the commands run. */
+  code?: string;
   startedAt: string;
 }
 
@@ -78,6 +82,9 @@ export interface Result {
   origin?: (typeof ORIGINS)[number];
   /** true when it was proved on the screen. A text is the reason why it was not. */
   screen?: true | string;
+  /** The script that the agent used, so anybody can repeat the test. */
+  script?: string;
+  noScript?: string;
 }
 
 export const LEVELS = ["unit", "integration", "api", "e2e"] as const;
@@ -163,7 +170,6 @@ export function planProblems(value: unknown, { impacts, items }: Analysis): stri
   ];
 }
 
-/** `readFile` returns null when the file does not exist. */
 /** Every tested scenario has a decision, and each decision has what the next person needs. `readFile` returns null when a file of the product does not exist. */
 export function automationProblems(value: unknown, plan: Plan, results: Result[], readFile: (file: string) => string | null): string[] {
   const shape = shapeProblems(value, AUTOMATION, "automation");
@@ -195,8 +201,10 @@ export const notesProblems = (markdown: string): string[] =>
     .filter((cells) => cells.length !== 3 || cells.some((cell) => !cell))
     .map(([fact = ""]) => `The note "${fact.slice(0, 60)}" needs three cells: what is true, its kind and its proof`);
 
+/** `readFile` returns null when the file does not exist. */
 export function resultProblems(result: Result, plan: Plan, readFile: (file: string) => string | null): string[] {
-  const { scenario, evidence, note, origin, screen } = result;
+  const { scenario, note, origin, screen, script, noScript } = result;
+  const evidence = [...result.evidence, script ?? []].flat();
   const outside = (file: string) => /^([a-z]:|[\\/])|(^|[\\/])\.\.([\\/]|$)/i.test(file);
   const files = evidence.map((file) => ({ file, text: outside(file) ? null : readFile(file) }));
   return [
@@ -206,13 +214,14 @@ export function resultProblems(result: Result, plan: Plan, readFile: (file: stri
     ...(result.result !== "passed" && !note ? [`A result "${result.result}" needs a note that explains it`] : []),
     ...(result.result === "failed" && !origin ? [`A failure needs its origin: ${ORIGINS.join(", ")}`] : []),
     ...(origin && !ORIGINS.includes(origin) ? [`The origin must be one of: ${ORIGINS.join(", ")}`] : []),
-    ...(result.result !== "blocked" && !evidence.length ? ["A result needs evidence. Without it, nobody can check the test"] : []),
+    ...(result.result !== "blocked" && !result.evidence.length ? ["A result needs evidence. Without it, nobody can check the test"] : []),
     ...(result.result !== "blocked" && !screen ? ["Say if it was proved on the screen: --screen, or --no-screen with the reason"] : []),
     ...(screen === true && result.by === "agent" && !evidence.some((file) => /\.(png|jpe?g|webp)$/i.test(file)) ? ["A proof on the screen needs a picture of it in the evidence"] : []),
+    ...(result.result !== "blocked" && result.by === "agent" && !script && !noScript ? ["Give the script of the test: --script, or --no-script with the reason"] : []),
     ...files.filter(({ text }) => text === null).map(({ file }) => `The evidence ${file} is not in the session folder`),
     ...files.flatMap(({ file, text }) => (text && isText(file) ? findSensitive(text).map(({ line, kind }) => `${file}:${line} has private data: ${kind}. Remove it first`) : [])),
     ...findSensitive(note ?? "").map(({ kind }) => `The note has private data: ${kind}. Remove it first`),
-    ...findSensitive(typeof screen === "string" ? screen : "").map(({ kind }) => `The reason has private data: ${kind}. Remove it first`),
+    ...findSensitive([screen, noScript].filter((text) => typeof text === "string").join("\n")).map(({ kind }) => `The reason has private data: ${kind}. Remove it first`),
   ];
 }
 
@@ -267,7 +276,7 @@ export function resultsPage({ product, version, commits }: Session, plan: Plan, 
     if (!last) return [];
     const before = all.slice(0, -1).map(({ result }) => result);
     const result = before.length ? `${last.result} (before: ${before.join(", ")})` : last.result;
-    return [[id, title(id), result, last.by, last.screen === true ? "yes" : "no", last.evidence.map((file) => `\`${file}\``).join(", "), last.note ?? ""]];
+    return [[id, title(id), result, last.by, last.screen === true ? "yes" : "no", [...last.evidence, last.script ?? []].flat().map((file) => `\`${file}\``).join(", "), last.note ?? ""]];
   });
   return `# Results of ${product} ${version}
 
@@ -289,7 +298,7 @@ ${missing.map(({ id, who, title }) => `- ${id}, ${who}: ${title}`).join("\n") ||
 
 export const analysisPage = ({ product, version, base, branch, commits }: Session, { summary, items, impacts, ignored, notChecked }: Analysis) => `# What to test in ${product} ${version}
 
-Changes from \`${base}\` to \`${branch}\`, at commit \`${commits.branch.slice(0, 7)}\`. ${summary}
+Changes from \`${base}\` (\`${commits.base.slice(0, 7)}\`) to \`${branch}\` (\`${commits.branch.slice(0, 7)}\`). ${summary}
 
 ## Impacts
 

@@ -62,6 +62,6 @@ Tell the person, in this order: what failed and its cause, **what was not proved
 
 Then ask what comes next, as in [route.md](route.md), with the option that you recommend first:
 
-- create the bugs that are not in the backlog yet, after you show their text
+- create the bugs that are not in the backlog yet, from `bugs/`, after you show their text. Each one has its script, its cause and a suggested fix, as in [bug.md](bug.md)
 - change or use the release notes
-- keep what was learned about the product: `/qa:learn-product <product> <session folder>`
+- keep what was learned about the product: `/qa:learn-product <session>`

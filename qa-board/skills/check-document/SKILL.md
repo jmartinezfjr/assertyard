@@ -17,7 +17,7 @@ metadata:
 
 ## Fields
 
-- `file`: File to check, for example `report.md`
+- `file`: Document to check, for example `C:\reports\version-1.1.0.md`. The full path of the file
 
 ## Needs
 

@@ -1,11 +1,12 @@
 ---
 name: learn-product
 description: Keeps what is known about a product, from its documentation or from a finished test session, with the source and the date of each fact. Use when a product is new on the board, when its documentation changes, or when a version was closed.
-argument-hint: "[product] [source]"
-arguments: product source
+argument-hint: "[source]"
+arguments: source
 allowed-tools: Read Grep Glob Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-knowledge.ts" *)
 metadata:
   stage: learn
+  choose: source results.jsonl
 ---
 
 # Keep what is known about a product
@@ -17,8 +18,7 @@ metadata:
 
 ## Fields
 
-- `product`: Product, for example `assertyard`
-- `source`: Folder, file, address or session folder to learn from, for example `qa-sessions/assertyard-1.1.0`
+- `source`: What to learn from, for example `https://company.example/manual`. A finished test session, or the link, the file or the folder of a documentation
 
 ## Needs
 
@@ -43,7 +43,7 @@ One of them came from a real bug. The right password was accepted after ten fail
 
 ## Steps
 
-1. The knowledge of a product is a skill named `product-$product`, next to this one: `${CLAUDE_PLUGIN_ROOT}/skills/product-$product`. Read all its files, if it exists. If the plugin folder is an installed copy, not a Git folder, change nothing in it, because the next update removes the change. Write in the repository of the plugin, and ask for its folder when you do not know it.
+1. The source is `$source`. Find which product it is about: in `session.json`, or in the title of the documentation. If you are not sure, ask. The knowledge of a product is a skill named `product-<product>`, next to this one: `${CLAUDE_PLUGIN_ROOT}/skills/product-<product>`. Read all its files, if it exists. If the plugin folder is an installed copy, not a Git folder, change nothing in it, because the next update removes the change. Write in the repository of the plugin, and ask for its folder when you do not know it.
 2. Read the source. From documentation, take what helps to test: rules and limits, screens and how to reach them, routines, permissions. From a session, take the bugs, the remarks and the decisions.
 3. Compare. A fact is new, changed, confirmed or in conflict. When the source and the product disagree, show both. Do not choose one. A bug that is still open is also a fact: write that it is open.
 4. **Show the list and wait for approval.** Leave out what belongs to only one version, and anything that the rules do not allow in a document.

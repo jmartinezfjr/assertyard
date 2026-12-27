@@ -4,6 +4,15 @@ import { rowsOf } from "./table.ts";
 export const STAGES = ["analyse", "plan", "prepare", "test", "report", "release", "learn"] as const;
 export type Stage = (typeof STAGES)[number];
 
+export interface SkillField {
+  name: string;
+  label: string;
+  example: string;
+  note?: string;
+  /** The file that a test session needs to be offered in this field. */
+  choose?: string;
+}
+
 export interface Skill {
   /** Name of its folder and of its command. */
   name: string;
@@ -11,7 +20,7 @@ export interface Skill {
   description: string;
   stage: Stage;
   useWhen: string[];
-  fields: { name: string; label: string; example: string }[];
+  fields: SkillField[];
   needs: string[];
   delivers: string[];
   example: string;
@@ -37,7 +46,8 @@ export function frontmatterOf(text: string): Record<string, string> {
 
 /** The page shows what is in the file of the skill, so the two never disagree. */
 export function parseSkill(name: string, text: string): Skill {
-  const { description, stage, arguments: names = "" } = frontmatterOf(text);
+  const { description, stage, arguments: names = "", choose = "" } = frontmatterOf(text);
+  const [chosen, file] = choose.split(" ");
   const section = (title: string) => {
     const found = new RegExp(`^## ${title}\\r?\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m").exec(text)?.[1]?.trim();
     if (!found) throw new Error(`The skill ${name} has no section "${title}"`);
@@ -48,9 +58,9 @@ export function parseSkill(name: string, text: string): Skill {
 
   const described = names ? listOf(section("Fields")) : [];
   const fields = names.split(/\s+/).filter(Boolean).map((field) => {
-    const [, , label, example] = described.map((line) => /^`([\w-]+)`: (.+), for example `(.+)`$/.exec(line)).find((match) => match?.[1] === field) ?? [];
+    const [, , label, example, note] = described.map((line) => /^`([\w-]+)`: (.+?), for example `(.+?)`(?:\. (.+))?$/.exec(line)).find((match) => match?.[1] === field) ?? [];
     if (!label || !example) throw new Error(`The skill ${name} does not describe the field ${field}`);
-    return { name: field, label, example };
+    return { name: field, label, example, ...(note && { note }), ...(field === chosen && { choose: file }) };
   });
   return {
     name,
@@ -71,12 +81,8 @@ const quoted = (value: string) => (/\s/.test(value) ? `"${value.replaceAll('"', 
 export const commandOf = ({ name, fields }: Pick<Skill, "name" | "fields">, values: Record<string, string> = {}) =>
   [`/qa:${name}`, ...fields.map((field) => (values[field.name]?.trim() ? quoted(values[field.name]!.trim()) : `<${field.name}>`))].join(" ");
 
-/** Windows copies a path between quotes. */
-export const folderOf = (typed: string) => typed.trim().replace(/^"(.*)"$/, "$1");
-export const isFullPath = (folder: string) => /^([a-z]:[\\/]|\/|~\/)/i.test(folder);
-
 /** Opens the Claude app with the command written in a new conversation. The person reads it and sends it. */
-export const claudeLink = (command: string, folder: string) => `claude://code/new?q=${encodeURIComponent(command)}&folder=${encodeURIComponent(folder)}`;
+export const claudeLink = (command: string, folder?: string) => `claude://code/new?q=${encodeURIComponent(command)}${folder ? `&folder=${encodeURIComponent(folder)}` : ""}`;
 
 /** What is known about a product, from the tables of its files. */
 export const factsOf = (markdown: string): Fact[] => rowsOf(markdown).map(([fact = "", source = "", checked = ""]) => ({ fact, source, checked }));
