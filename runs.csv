@@ -38,3 +38,4 @@ run_id,attempt,workflow,event,branch,commit,result,started_at,seconds
 52028335894,1,CI,push,main,03d4204,success,2026-12-26T23:59:05Z,346
 52029212791,1,Smoke,deployment_status,main,f71f229,success,2026-12-27T00:06:45Z,47
 52029153815,1,CI,push,main,f71f229,success,2026-12-27T00:06:13Z,378
+52031713399,1,CI,pull_request,feature/test-companion,34cd32e,cancelled,2026-12-27T00:29:57Z,132
