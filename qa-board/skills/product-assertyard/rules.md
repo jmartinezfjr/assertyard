@@ -29,7 +29,8 @@
 | Only an admin changes products and users | src/server/http.ts | 2026-12-26 |
 | Nobody changes their own access, and a workspace always has an active admin | src/lib/user-rules.ts | 2026-12-26 |
 | Turning a user off ends their sessions at once | src/server/users.ts | 2026-12-26 |
-| Ten failed sign-ins block that account for that place, even with the right password. The block ends in at most 15 minutes | src/server/sessions.ts | 2026-12-26 |
+| Ten failed sign-ins block that account for that place, even with the right password. The block ends in at most 15 minutes, and the message says how long to wait | src/server/sessions.ts | 2026-12-26 |
+| Sign-ins of the same account from the same place wait in a queue, so a right password is never refused because another one arrived with it | AB#504 | 2026-12-26 |
 | Before the block, the right password starts the count again, only for that place | src/server/sessions.ts | 2026-12-26 |
 | The API refuses fields that it does not know | src/contracts/index.ts | 2026-12-26 |
 

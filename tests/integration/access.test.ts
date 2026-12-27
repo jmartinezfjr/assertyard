@@ -71,6 +71,34 @@ describe("sessions", () => {
     await expect(attempt(admin.password)).rejects.toMatchObject({ status: 429 });
   });
 
+  it("let every right password in when they arrive at the same time", async () => {
+    const { admin, viewer } = await signedInAdmin();
+    const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
+    const from = (email: string, password: string) => logIn(db, email, password, "home", start);
+    for (let i = 0; i < 9; i++) expect(await from(admin.email, "wrong")).toBeNull();
+    // Only one attempt is left, and the first one that enters starts the count again.
+    expect(await Promise.all([from(admin.email, admin.password), from(admin.email, admin.password)])).not.toContain(null);
+    expect(await Promise.all(Array.from({ length: 20 }, () => from(viewer.email, viewer.password)))).not.toContain(null);
+  });
+
+  it("check at most 19 wrong passwords when the right one arrives with them", async () => {
+    const { admin } = await signedInAdmin();
+    const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
+    const attempt = (password: string) => logIn(db, admin.email, password, "office", start);
+    const results = await Promise.allSettled([...Array.from({ length: 25 }, () => attempt("wrong")), attempt(admin.password)]);
+    expect(results.filter((result) => result.status === "fulfilled" && result.value === null).length).toBeLessThanOrEqual(19);
+  });
+
+  it("say how long a blocked person waits, and block only that account", async () => {
+    const { admin, viewer } = await signedInAdmin();
+    const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
+    const from = (email: string, password: string, now = start) => logIn(db, email, password, "home", now);
+    for (let i = 0; i < 10; i++) await from(admin.email, "wrong");
+    await expect(from(admin.email, admin.password)).rejects.toThrow("Wait 15 minutes and try again. Until then, the right password is refused too.");
+    await expect(from(admin.email, admin.password, start + 14 * MINUTE + 59_000)).rejects.toThrow("Wait 1 second and");
+    expect(await from(viewer.email, viewer.password)).not.toBeNull();
+  });
+
   it("start the count again after the right password", async () => {
     const { admin } = await signedInAdmin();
     const start = Math.floor(Date.now() / (15 * MINUTE)) * 15 * MINUTE;
@@ -83,6 +111,9 @@ describe("sessions", () => {
     for (let i = 0; i < 10; i++) expect(await from("attacker", "wrong")).toBeNull();
     expect(await from("home", admin.password)).not.toBeNull();
     await expect(from("attacker", admin.password)).rejects.toMatchObject({ status: 429 });
+    // The new count has a limit too.
+    for (let i = 0; i < 10; i++) expect(await from("home", "wrong")).toBeNull();
+    await expect(from("home", "wrong")).rejects.toMatchObject({ status: 429 });
   });
 });
 
