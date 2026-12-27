@@ -33,8 +33,14 @@ export default async function SkillPage(props: Props) {
       <h1>{skill.title}</h1>
       <Items title="Use it when" items={skill.useWhen} />
       <h2>Command</h2>
-      <p>Fill in the fields and paste the command in the conversation with the agent.</p>
+      <p>
+        Fill in the fields and open the skill in your Claude app. It starts a new conversation with the command written, and you send it. You can open several skills, and
+        they run at the same time.
+      </p>
       <CommandBuilder skill={{ name: skill.name, fields: skill.fields }} />
+      <p>
+        The first time, install the skills. Send this in Claude Code: <code>/plugin install qa --marketplace jmartinezfjr/assertyard</code>
+      </p>
       <div className="sides">
         <Items title="What it needs" items={skill.needs} />
         <Items title="What it delivers" items={skill.delivers} />

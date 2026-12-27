@@ -26,6 +26,40 @@ test("the command is built from the fields and copied", async ({ page, context }
   expect((await page.evaluate(() => navigator.clipboard.readText())).trim()).toBe('/qa:analyse-branch main "feature/new prices" <product> <version>');
 });
 
+test("a skill opens in the Claude app only when nothing is missing, and the folder is remembered", async ({ page }) => {
+  // The test must not open an app. It keeps the link that the browser would open.
+  await page.addInitScript(() => {
+    window.addEventListener("click", (event) => {
+      const link = (event.target as Element).closest("a");
+      if (!link?.href.startsWith("claude:")) return;
+      document.documentElement.dataset.opened = event.defaultPrevented ? "" : link.href;
+      event.preventDefault();
+    });
+  });
+  const opened = () => page.evaluate(() => document.documentElement.dataset.opened);
+  const board = new BoardPage(page);
+  await board.goto();
+  await board.open("Plan the tests of a version");
+
+  await board.openButton.click();
+  await expect(board.message).toHaveText("Fill in first: Session folder");
+  await board.fill("Session folder", "qa-sessions/shop-1.1.0");
+  await board.folder.fill("shop");
+  await board.openButton.click();
+  await expect(board.message).toHaveText("Give the full path of the folder of the project");
+  expect(await opened()).toBe("");
+
+  await board.folder.fill('"C:\\my projects\\shop"');
+  await board.openButton.click();
+  await expect(board.message).toContainText("Opening your Claude app");
+  const link = new URL((await opened())!);
+  expect(Object.fromEntries(link.searchParams)).toEqual({ q: "/qa:plan-tests qa-sessions/shop-1.1.0", folder: "C:\\my projects\\shop" });
+
+  await board.goto();
+  await board.open("Find what to test in a branch");
+  await expect(board.folder).toHaveValue("C:\\my projects\\shop");
+});
+
 test("an unknown skill is not found", async ({ page }) => {
   const response = await page.goto("/qa-board/nothing");
   expect(response?.status()).toBe(404);
