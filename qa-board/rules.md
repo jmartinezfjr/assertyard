@@ -5,6 +5,7 @@ Every skill follows these rules. Change them here, and all the skills use the ne
 ## Evidence
 
 - Each statement points to its evidence: a file and line, a screenshot, an answer of the API or a log.
+- Start with the check that can find a problem soonest: the code, the API, the database or the screen. Before something is said to work, what a person can see is proved on the screen, with a picture. When that is not possible, the document says which cases, why, and how they were proved.
 - What was not checked is written as not checked. Never fill a gap with a guess.
 - When two sources disagree, show both and ask. Do not choose one in silence.
 
@@ -23,6 +24,6 @@ Every skill follows these rules. Change them here, and all the skills use the ne
 ## Writing
 
 - Write for somebody who was not in the conversation.
-- Answer in the language that the person uses. When the command ends with a language, such as `--language pt-BR`, answer in that one. Write the files of a session in English, because the titles of their pages are in English.
+- Answer in the language that the person uses. Write the files of a session in English, because the titles of their pages are in English.
 - Start with what matters most: what failed, what is at risk, what is missing.
 - A document is about the product and its tests, not about the tools that helped to write it.

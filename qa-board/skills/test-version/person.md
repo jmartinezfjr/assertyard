@@ -14,7 +14,7 @@ People write in the way that is easy for them: "ok", a screenshot, a piece of a 
 1. Find which scenario it belongs to. If it belongs to none, add one with `"exploratory": true`.
 2. Compare it with what was expected, and say the difference. A screenshot can show another problem that the person did not see. Tell them.
 3. Write `evidence/S7.md` with their words, what the picture shows, the time and the environment. If the report needs the picture, ask them to save it in the `evidence` folder. Private data must be covered before that.
-4. Record it with **result** and `--by person`. Never record a result that the person did not give. "I think it worked" is a question, not a result.
+4. Record it with **result**, `--by person` and `--screen`, because they saw it. If they tested in another way, use `--no-screen` with the reason. Never record a result that the person did not give. "I think it worked" is a question, not a result.
 5. In the same answer, give the next scenario.
 
 If it failed, say at once what you are going to look at, and let the person continue with another scenario.

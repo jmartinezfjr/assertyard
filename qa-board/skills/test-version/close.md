@@ -44,6 +44,6 @@ A rule that nobody confirmed is a question of the plan, not a row here.
 
 ## 3. Check and finish
 
-Run **check**, **status**, and **check-document** with every page and evidence of the session. Correct what they report. Stop what you started, by its process id, and delete only the data that you created.
+Run **check**, then **status**, which writes `results.md`, and **check-document** with every page and evidence of the session. Correct what they report. Stop what you started, by its process id, and delete only the data that you created.
 
-Tell the person, in this order: what failed and its cause, what nobody tested, the questions that need an answer, and what to automate first. Say if you would release this version, and what would change your mind. The person decides.
+Tell the person, in this order: what failed and its cause, **what was not proved on the screen, with the reason and the other proof**, what nobody tested, the questions that need an answer, and what to automate first. Say if you would release this version, and what would change your mind. The person decides.

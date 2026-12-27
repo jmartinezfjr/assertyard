@@ -61,16 +61,6 @@ test("a skill opens in the Claude app only when nothing is missing, and the fold
   await expect(board.folder).toHaveValue("C:\\my projects\\shop");
 });
 
-test.describe("in a browser in Portuguese", () => {
-  test.use({ locale: "pt-BR" });
-  test("the command asks for an answer in Portuguese", async ({ page }) => {
-    const board = new BoardPage(page);
-    await board.goto();
-    await board.open("Test with a companion");
-    await expect(board.command).toHaveText("/qa:test-version <session> <address> --language pt-BR");
-  });
-});
-
 test("an unknown skill is not found", async ({ page }) => {
   const response = await page.goto("/qa-board/nothing");
   expect(response?.status()).toBe(404);

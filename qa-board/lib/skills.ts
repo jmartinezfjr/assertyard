@@ -68,13 +68,8 @@ export function parseSkill(name: string, text: string): Skill {
 const quoted = (value: string) => (/\s/.test(value) ? `"${value.replaceAll('"', "")}"` : value);
 
 /** The text to paste in the conversation. A field with no value stays as a gap to fill in. */
-export const commandOf = ({ name, fields }: Pick<Skill, "name" | "fields">, values: Record<string, string> = {}, language = "en") =>
-  [
-    `/qa:${name}`,
-    ...fields.map((field) => (values[field.name]?.trim() ? quoted(values[field.name]!.trim()) : `<${field.name}>`)),
-    // The skills are in English. Without this, a command with no other text gets an answer in English.
-    ...(/^en\b/i.test(language) ? [] : [`--language ${language}`]),
-  ].join(" ");
+export const commandOf = ({ name, fields }: Pick<Skill, "name" | "fields">, values: Record<string, string> = {}) =>
+  [`/qa:${name}`, ...fields.map((field) => (values[field.name]?.trim() ? quoted(values[field.name]!.trim()) : `<${field.name}>`))].join(" ");
 
 /** Windows copies a path between quotes. */
 export const folderOf = (typed: string) => typed.trim().replace(/^"(.*)"$/, "$1");
