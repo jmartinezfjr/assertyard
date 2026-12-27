@@ -48,3 +48,4 @@ run_id,attempt,workflow,event,branch,commit,result,started_at,seconds
 52034490096,1,CI,pull_request,feature/proof-on-the-screen,fa560b4,success,2026-12-27T00:54:53Z,181
 52034943803,1,Smoke,deployment_status,main,ac3b72a,success,2026-12-27T00:59:14Z,46
 52034891095,1,CI,push,main,ac3b72a,success,2026-12-27T00:58:42Z,375
+52039060842,1,CI,pull_request,feature/choose-the-route,c2444ed,success,2026-12-27T01:37:22Z,174
