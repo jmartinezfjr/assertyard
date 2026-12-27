@@ -7754,3 +7754,5 @@ run_id,attempt,level,file,test,result,milliseconds,retries
 52028335894,1,End to end,tests/e2e/users.spec.ts,"an admin gives access, changes the role and takes it away",passed,1485,0
 52028335894,1,End to end,tests/e2e/users.spec.ts,an admin cannot change their own access,passed,416,0
 52028335894,1,End to end,tests/e2e/version.spec.ts,every page shows which version is running,passed,329,0
+52029212791,1,Smoke,tests/smoke/smoke.spec.ts,the new version is live and its database answers,passed,601,0
+52029212791,1,Smoke,tests/smoke/smoke.spec.ts,a visitor can get in and see products,passed,1603,0
