@@ -50,6 +50,7 @@ The work of a version lives in `qa-sessions/<product>-<version>`, so another con
 | `plan.json`, `plan.md` | Scenarios, who tests each one and why |
 | `tasks.md` | The tasks to create in the backlog, after a person approves them |
 | `results.jsonl` | One line for each result, with who tested, the evidence and the origin of a failure. A retest is a new line |
+| `results.md` | The results for a person to read. It starts with what was not proved on the screen, and why |
 | `automation.json`, `automation.md` | What to automate, with a script, and the manual test cases, with the reason and the limits |
 | `documentation.md` | What is now true about the product, with its proof |
 | `evidence/` | Screenshots, answers and logs |
@@ -61,7 +62,7 @@ The work of a version lives in `qa-sessions/<product>-<version>`, so another con
 - an impact that points to a file that did not change, or that has no scenario
 - a backlog item with no test of its own and no reason for that
 
-It also refuses a failure that does not say where it comes from, a tested scenario with no decision about its automation, an automated test that is not in the code, a result with no evidence, or with a local path, an email or a password in the evidence.
+It also refuses a failure that does not say where it comes from, a tested scenario with no decision about its automation, an automated test that is not in the code, a result that does not say if it was proved on the screen, a result with no evidence, or with a local path, an email or a password in the evidence.
 
 ## Add a skill
 

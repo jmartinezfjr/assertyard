@@ -2,20 +2,20 @@
 //   start  <folder> --product <name> --version <number> --base <branch> --branch <branch>
 //   update <folder>             takes the new commits of the branch into the session
 //   check  <folder>             checks analysis.json and plan.json, and writes pages that a person can read
-//   result <folder> <scenario> <passed|remark|failed|blocked> --by <agent|person> [--evidence <file>]... [--note <text>] [--origin <version|old|environment|test|unknown>]
+//   result <folder> <scenario> <passed|remark|failed|blocked> --by <agent|person> <--screen|--no-screen <reason>> [--evidence <file>]... [--note <text>] [--origin <version|old|environment|test|unknown>]
 //   status <folder>             what was tested and what is missing
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { analysisPage, analysisProblems, automationPage, automationProblems, notesProblems, planPage, planProblems, resultProblems, statusOf, tasksOf, tasksPage, type Analysis, type Automation, type Plan, type Result, type Session } from "../lib/session.ts";
+import { analysisPage, analysisProblems, automationPage, automationProblems, notesProblems, planPage, planProblems, resultProblems, resultsPage, statusOf, tasksOf, tasksPage, type Analysis, type Automation, type Plan, type Result, type Session } from "../lib/session.ts";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     product: { type: "string" }, version: { type: "string" }, base: { type: "string" }, branch: { type: "string" },
-    by: { type: "string" }, note: { type: "string" }, origin: { type: "string" }, evidence: { type: "string", multiple: true, default: [] },
+    by: { type: "string" }, note: { type: "string" }, origin: { type: "string" }, screen: { type: "boolean" }, "no-screen": { type: "string" }, evidence: { type: "string", multiple: true, default: [] },
   },
 });
 const [command, folder, scenario, outcome] = positionals;
@@ -101,11 +101,13 @@ if (command === "start") {
     if (gaps.length) stop(gaps);
   }
 } else if (command === "result") {
-  const result = { scenario, result: outcome, by: values.by, at: new Date().toISOString(), evidence: values.evidence, note: values.note, origin: values.origin } as Result;
-  const problems = resultProblems(result, read<Plan>("plan.json"), (file) => (existsSync(path(file)) ? readFileSync(path(file), "utf8") : null));
+  const result = { scenario, result: outcome, by: values.by, at: new Date().toISOString(), evidence: values.evidence, note: values.note, origin: values.origin, screen: values.screen || values["no-screen"]?.trim() } as Result;
+  const plan = read<Plan>("plan.json");
+  const problems = resultProblems(result, plan, (file) => (existsSync(path(file)) ? readFileSync(path(file), "utf8") : null));
   if (problems.length) stop(problems);
   // One line for each result, only added: two people can test at the same time and nothing is lost.
   appendFileSync(path("results.jsonl"), `${JSON.stringify(result)}\n`);
+  writeFileSync(path("results.md"), resultsPage(read<Session>("session.json"), plan, readResults()));
   console.log(`${scenario}: ${outcome}`);
 } else if (command === "status") {
   const { product, version, base, branch, commits } = read<Session>("session.json");
@@ -114,9 +116,12 @@ if (command === "start") {
   if (!existsSync(path("analysis.json"))) console.log("Next: analyse the branch");
   else if (!existsSync(path("plan.json"))) console.log("Next: plan the tests");
   else {
-    const { total, tested, results, missing } = statusOf(read<Plan>("plan.json"), readResults());
+    const plan = read<Plan>("plan.json");
+    const { total, tested, results, missing, offScreen } = statusOf(plan, readResults());
+    writeFileSync(path("results.md"), resultsPage(read<Session>("session.json"), plan, readResults()));
     console.log(`${tested} of ${total} scenarios tested`);
     for (const [name, ids] of Object.entries(results)) if (ids.length) console.log(`${name}: ${ids.join(", ")}`);
+    for (const { id, reason } of offScreen) console.log(`not on the screen: ${id}. ${reason ?? "Nobody said why. Prove it on the screen, or record it again with the reason"}`);
     for (const { id, who, title } of missing) console.log(`missing, ${who}: ${id} ${title}`);
     if (!missing.length && !existsSync(path("automation.json"))) console.log("Next: say what to automate");
   }

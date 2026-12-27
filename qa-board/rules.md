@@ -5,6 +5,7 @@ Every skill follows these rules. Change them here, and all the skills use the ne
 ## Evidence
 
 - Each statement points to its evidence: a file and line, a screenshot, an answer of the API or a log.
+- What a person can see in the product is proved on the screen, with a picture. When that is not possible, the document says which cases, why, and how they were proved.
 - What was not checked is written as not checked. Never fill a gap with a guess.
 - When two sources disagree, show both and ask. Do not choose one in silence.
 

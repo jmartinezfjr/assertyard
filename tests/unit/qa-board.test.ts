@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { isBoardOn, listSkills } from "@/server/qa-board";
 
 import { findSensitive } from "../../qa-board/lib/document.ts";
-import { analysisProblems, automationPage, automationProblems, notesProblems, planPage, planProblems, resultProblems, statusOf, tasksOf, type Analysis, type Automation, type Plan, type Result, type Session } from "../../qa-board/lib/session.ts";
+import { analysisProblems, automationPage, automationProblems, notesProblems, planPage, planProblems, resultProblems, resultsPage, statusOf, tasksOf, type Analysis, type Automation, type Plan, type Result, type Session } from "../../qa-board/lib/session.ts";
 import { claudeLink, commandOf, factProblems, factsOf, folderOf, frontmatterOf, isFullPath, parseSkill } from "../../qa-board/lib/skills.ts";
 
 const SKILLS = "qa-board/skills";
@@ -175,7 +175,7 @@ describe("test session", () => {
   });
 
   test("evidence and notes with private data are refused, and the message gives the line and not the value", () => {
-    const result: Result = { scenario: "S1", result: "remark", by: "agent", at: "", evidence: ["evidence/log.txt"], note: "Slow" };
+    const result: Result = { scenario: "S1", result: "remark", by: "agent", at: "", evidence: ["evidence/log.txt"], note: "Slow", screen: "It is only in the log" };
     const log = "All passed\nRUN C:/Users/ana/project";
     expect(resultProblems(result, plan, () => log)).toEqual(["evidence/log.txt:2 has private data: local path. Remove it first"]);
     expect(resultProblems({ ...result, note: "Sent to ana.silva@company.com.br" }, plan, () => "")).toEqual(["The note has private data: email. Remove it first"]);
@@ -184,14 +184,37 @@ describe("test session", () => {
   });
 
   test("a result needs evidence inside the folder, and a note when it did not pass", () => {
-    const result: Result = { scenario: "S1", result: "passed", by: "agent", at: "", evidence: ["evidence/a.png"] };
+    const result: Result = { scenario: "S1", result: "passed", by: "agent", at: "", evidence: ["evidence/a.png"], screen: "It is only in the log" };
     expect(resultProblems(result, plan, () => "")).toEqual([]);
     expect(resultProblems({ ...result, evidence: [] }, plan, () => "")).toHaveLength(1);
     expect(resultProblems(result, plan, () => null)).toHaveLength(1);
     for (const file of ["../a.png", "C:/a.png", "/a.png"]) expect(resultProblems({ ...result, evidence: [file] }, plan, () => "")).toHaveLength(1);
     expect(resultProblems({ ...result, result: "failed" }, plan, () => "")).toEqual(['A result "failed" needs a note that explains it', "A failure needs its origin: version, old, environment, test, unknown"]);
     expect(resultProblems({ ...result, result: "failed", note: "Wrong total", origin: "version" }, plan, () => "")).toEqual([]);
-    expect(resultProblems({ ...result, result: "blocked", evidence: [], note: "No access" }, plan, () => "")).toEqual([]);
+    expect(resultProblems({ ...result, result: "blocked", evidence: [], note: "No access", screen: undefined }, plan, () => "")).toEqual([]);
+  });
+
+  test("a result says if it was proved on the screen, with a picture, or why it was not", () => {
+    const result: Result = { scenario: "S1", result: "passed", by: "agent", at: "", evidence: ["evidence/a.txt"] };
+    const problems = (more: Partial<Result>) => resultProblems({ ...result, ...more }, plan, () => "");
+    expect(problems({})).toEqual(["Say if it was proved on the screen: --screen, or --no-screen with the reason"]);
+    expect(problems({ screen: true })).toEqual(["A proof on the screen needs a picture of it in the evidence"]);
+    expect(problems({ screen: true, evidence: ["evidence/a.txt", "evidence/a.png"] })).toEqual([]);
+    // A person can say what they saw, with no picture.
+    expect(problems({ screen: true, by: "person" })).toEqual([]);
+    expect(problems({ screen: "Only for ana.silva@company.com.br" })).toEqual(["The reason has private data: email. Remove it first"]);
+  });
+
+  test("the results start with what was not proved on the screen, and show an earlier result", () => {
+    const at: Pick<Result, "by" | "at" | "evidence"> = { by: "agent", at: "", evidence: ["evidence/a.png"] };
+    const session = { product: "x", version: "1.0.0", commits: { base: "", branch: "abcdef1234" } } as Session;
+    const page = resultsPage(session, plan, [{ ...at, scenario: "S1", result: "failed", screen: true }, { ...at, scenario: "S1", result: "passed", screen: "20 at the same moment" }]);
+    expect(page.split("## Results")[0]).toContain("20 at the same moment");
+    expect(page).toContain("passed (before: failed) | agent | no |");
+    expect(page).toContain("- S2, person:");
+    // Results from before this rule do not say it, so nobody reads them as proved on the screen.
+    expect(resultsPage(session, plan, [{ ...at, scenario: "S1", result: "passed" }])).toContain("Nobody said why");
+    expect(resultsPage(session, plan, [{ ...at, scenario: "S1", result: "passed", screen: true }])).toContain("## Not proved on the screen\n\nNothing.");
   });
 
   test("the last result counts, and the status says what is missing and for whom", () => {

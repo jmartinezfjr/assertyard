@@ -48,6 +48,7 @@ The person sent: `/qa:plan-tests $ARGUMENTS`
 
 1. Read `$session/session.json` and `$session/analysis.json`. If a skill named `product-<product>` exists, load it. If the analysis is missing, say so and stop. If the plan already exists, run the `status` command of step 10, say what is missing and who tests it, and continue from there.
 2. Write the scenarios. Each impact needs at least one, and a high risk usually needs more than one: the normal case, the limit and what must be refused.
+   Write the steps as a person does them on the screen, whenever the product shows the effect there. Use the API or the database only for what the screen cannot show.
 3. Say who tests each scenario:
    - **agent:** API, database, logs, calculations, and what an automated browser can prove
    - **person:** signing in with a password or a code, reading an email, and deciding whether a screen is clear and looks right
@@ -89,7 +90,7 @@ The person sent: `/qa:plan-tests $ARGUMENTS`
 10. To test, use `/qa:test-version $session <address>`. It runs the scenarios of the agent and guides the person. To record a result without it, save the evidence in `$session/evidence` and run the command below. Remove local paths and passwords from a text before you save it: the script refuses them. A retest is a new line, never a change in the old one:
 
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" result "$session" S1 passed --by agent --evidence evidence/S1.png
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" result "$session" S1 passed --by agent --screen --evidence evidence/S1.png
    ```
 
    To know what is missing, also in a new conversation: `node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" status "$session"`.

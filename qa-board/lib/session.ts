@@ -76,6 +76,8 @@ export interface Result {
   evidence: string[];
   note?: string;
   origin?: (typeof ORIGINS)[number];
+  /** true when it was proved on the screen. A text is the reason why it was not. */
+  screen?: true | string;
 }
 
 export const LEVELS = ["unit", "integration", "api", "e2e"] as const;
@@ -194,7 +196,7 @@ export const notesProblems = (markdown: string): string[] =>
     .map(([fact = ""]) => `The note "${fact.slice(0, 60)}" needs three cells: what is true, its kind and its proof`);
 
 export function resultProblems(result: Result, plan: Plan, readFile: (file: string) => string | null): string[] {
-  const { scenario, evidence, note, origin } = result;
+  const { scenario, evidence, note, origin, screen } = result;
   const outside = (file: string) => /^([a-z]:|[\\/])|(^|[\\/])\.\.([\\/]|$)/i.test(file);
   const files = evidence.map((file) => ({ file, text: outside(file) ? null : readFile(file) }));
   return [
@@ -205,9 +207,12 @@ export function resultProblems(result: Result, plan: Plan, readFile: (file: stri
     ...(result.result === "failed" && !origin ? [`A failure needs its origin: ${ORIGINS.join(", ")}`] : []),
     ...(origin && !ORIGINS.includes(origin) ? [`The origin must be one of: ${ORIGINS.join(", ")}`] : []),
     ...(result.result !== "blocked" && !evidence.length ? ["A result needs evidence. Without it, nobody can check the test"] : []),
+    ...(result.result !== "blocked" && !screen ? ["Say if it was proved on the screen: --screen, or --no-screen with the reason"] : []),
+    ...(screen === true && result.by === "agent" && !evidence.some((file) => /\.(png|jpe?g|webp)$/i.test(file)) ? ["A proof on the screen needs a picture of it in the evidence"] : []),
     ...files.filter(({ text }) => text === null).map(({ file }) => `The evidence ${file} is not in the session folder`),
     ...files.flatMap(({ file, text }) => (text && isText(file) ? findSensitive(text).map(({ line, kind }) => `${file}:${line} has private data: ${kind}. Remove it first`) : [])),
     ...findSensitive(note ?? "").map(({ kind }) => `The note has private data: ${kind}. Remove it first`),
+    ...findSensitive(typeof screen === "string" ? screen : "").map(({ kind }) => `The reason has private data: ${kind}. Remove it first`),
   ];
 }
 
@@ -245,7 +250,41 @@ export function statusOf(plan: Plan, results: Result[]) {
     tested: tested.length,
     results: Object.fromEntries(RESULTS.map((name) => [name, tested.filter(({ id }) => last.get(id)!.result === name).map(({ id }) => id)])) as Record<Result["result"], string[]>,
     missing: plan.scenarios.filter(({ id }) => !last.has(id)),
+    offScreen: tested.flatMap(({ id }) => {
+      const { result, screen } = last.get(id)!;
+      return result === "blocked" || screen === true ? [] : [{ id, reason: screen }];
+    }),
   };
+}
+
+/** What was tested, for a person to read. It starts with what was not proved on the screen. */
+export function resultsPage({ product, version, commits }: Session, plan: Plan, results: Result[]): string {
+  const { total, tested, missing, offScreen } = statusOf(plan, results);
+  const title = (id: string) => plan.scenarios.find((scenario) => scenario.id === id)!.title;
+  const rows = plan.scenarios.flatMap(({ id }) => {
+    const all = results.filter(({ scenario }) => scenario === id);
+    const last = all.at(-1);
+    if (!last) return [];
+    const before = all.slice(0, -1).map(({ result }) => result);
+    const result = before.length ? `${last.result} (before: ${before.join(", ")})` : last.result;
+    return [[id, title(id), result, last.by, last.screen === true ? "yes" : "no", last.evidence.map((file) => `\`${file}\``).join(", "), last.note ?? ""]];
+  });
+  return `# Results of ${product} ${version}
+
+${tested} of ${total} scenarios tested, at commit \`${commits.branch.slice(0, 7)}\`.
+
+## Not proved on the screen
+
+${offScreen.length ? table(["Id", "What it proves", "Why not on the screen"], offScreen.map(({ id, reason }) => [id, title(id), reason ?? "Nobody said why"])) : "Nothing."}
+
+## Results
+
+${rows.length ? table(["Id", "What it proves", "Result", "Tested by", "On the screen", "Evidence", "Note"], rows) : "Nothing was tested yet."}
+
+## Not tested
+
+${missing.map(({ id, who, title }) => `- ${id}, ${who}: ${title}`).join("\n") || "Nothing."}
+`;
 }
 
 export const analysisPage = ({ product, version, base, branch, commits }: Session, { summary, items, impacts, ignored, notChecked }: Analysis) => `# What to test in ${product} ${version}
