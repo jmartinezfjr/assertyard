@@ -44,6 +44,8 @@ One high risk was easy to miss: the smoke test reads the expected commit from a 
 
 **Before step 1, read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`.** Its rules apply to every step. If you cannot read it, stop and say so.
 
+The person sent: `/qa:analyse-branch $ARGUMENTS`
+
 ## Steps
 
 1. If a skill named `product-$product` exists, load it. It has the rules, the screens and the past bugs of the product.
@@ -62,7 +64,7 @@ One high risk was easy to miss: the smoke test reads the expected commit from a 
    - data that already exists, and clients of the API that expect the old answer
    - two people who do the same thing at the same time
    - settings, updates of dependencies and the way back to the old version
-   - text, keyboard and screen readers
+   - security, accessibility and speed: read `${CLAUDE_PLUGIN_ROOT}/checks.md` and use the rows that match the change. If none matches, say it and why
 6. Write `analysis.json` in the session folder:
 
    ```json

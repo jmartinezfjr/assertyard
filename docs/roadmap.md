@@ -2,7 +2,7 @@
 
 ## Next
 
-1. **More of the [QA board](../qa-board/README.md).** It already analyses a branch, plans the tests and keeps what is known about a product. Next are the check of a change against its backlog item, help during the tests and the reports. The [known defects](test-strategy.md#do-the-tests-notice-a-bug) measure how good each skill is.
+1. **More of the [QA board](../qa-board/README.md).** It already analyses a branch, plans the tests, helps during them and keeps what is known about a product. Next are the investigation of a bug, the automation of a test and the reports. The [known defects](test-strategy.md#do-the-tests-notice-a-bug) measure how good each skill is.
 2. **Power BI.** One dashboard about the tests and one about product quality, from Azure Boards and the [test history](test-history.md).
 
 ## Later

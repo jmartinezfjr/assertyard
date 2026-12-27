@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { isBoardOn, listSkills } from "@/server/qa-board";
 
 import { findSensitive } from "../../qa-board/lib/document.ts";
-import { analysisProblems, planPage, planProblems, resultProblems, statusOf, tasksOf, type Analysis, type Plan, type Result, type Session } from "../../qa-board/lib/session.ts";
+import { analysisProblems, automationPage, automationProblems, notesProblems, planPage, planProblems, resultProblems, statusOf, tasksOf, type Analysis, type Automation, type Plan, type Result, type Session } from "../../qa-board/lib/session.ts";
 import { claudeLink, commandOf, factProblems, factsOf, folderOf, frontmatterOf, isFullPath, parseSkill } from "../../qa-board/lib/skills.ts";
 
 const SKILLS = "qa-board/skills";
@@ -26,6 +26,8 @@ describe("skills of the QA board", () => {
     expect(skill.example).not.toBe("EXAMPLE");
     expect(skill.useWhen.length * skill.needs.length * skill.delivers.length).toBeGreaterThan(0);
     expect(read(folder)).toContain("read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`");
+    // The language comes after the fields, so the skill must see the whole command.
+    expect(read(folder)).toContain(`/qa:${folder} $ARGUMENTS`);
     // Not every conversation runs a command inside a skill. The rules would arrive as a command and could be skipped.
     expect(read(folder)).not.toContain("!`");
   });
@@ -40,6 +42,21 @@ describe("skills of the QA board", () => {
   test("the command keeps a gap for each empty field and quotes a value with spaces", () => {
     const fields = ["base", "branch"].map((name) => ({ name, label: name, example: name }));
     expect(commandOf({ name: "analyse-branch", fields }, { branch: "my branch" })).toBe('/qa:analyse-branch <base> "my branch"');
+  });
+
+  test("the command asks for an answer in the language of the person, when it is not English", () => {
+    const skill = { name: "x", fields: [] };
+    expect(commandOf(skill, {}, "pt-BR")).toBe("/qa:x --language pt-BR");
+    expect(commandOf(skill, {}, "en-GB")).toBe("/qa:x");
+  });
+
+  test.each(folders)("%s links only to files that exist, and its other files need no value from the skill", (folder) => {
+    const files = readdirSync(`${SKILLS}/${folder}`);
+    const links = [...read(folder).matchAll(/\]\((?!https?:)([^)#]+)\)/g)].map(([, file]) => file!);
+    expect(links.filter((file) => !files.includes(file))).toEqual([]);
+    expect(links.toSorted()).toEqual(expect.arrayContaining(files.filter((file) => file !== "SKILL.md")));
+    // Only SKILL.md gets the values of the command. In another file they would stay as a variable.
+    for (const file of files.filter((name) => name !== "SKILL.md")) expect(read(folder, file)).not.toMatch(/\$\{?(CLAUDE_|session|product)/);
   });
 });
 
@@ -172,7 +189,8 @@ describe("test session", () => {
     expect(resultProblems({ ...result, evidence: [] }, plan, () => "")).toHaveLength(1);
     expect(resultProblems(result, plan, () => null)).toHaveLength(1);
     for (const file of ["../a.png", "C:/a.png", "/a.png"]) expect(resultProblems({ ...result, evidence: [file] }, plan, () => "")).toHaveLength(1);
-    expect(resultProblems({ ...result, result: "failed" }, plan, () => "")).toEqual(['A result "failed" needs a note that explains it']);
+    expect(resultProblems({ ...result, result: "failed" }, plan, () => "")).toEqual(['A result "failed" needs a note that explains it', "A failure needs its origin: version, old, environment, test, unknown"]);
+    expect(resultProblems({ ...result, result: "failed", note: "Wrong total", origin: "version" }, plan, () => "")).toEqual([]);
     expect(resultProblems({ ...result, result: "blocked", evidence: [], note: "No access" }, plan, () => "")).toEqual([]);
   });
 
@@ -181,6 +199,53 @@ describe("test session", () => {
     const status = statusOf(plan, [{ ...at, evidence: [], scenario: "S1", result: "failed" }, { ...at, evidence: [], scenario: "S1", result: "passed" }]);
     expect(status).toMatchObject({ total: 2, tested: 1, results: { passed: ["S1"], failed: [] } });
     expect(status.missing.map(({ id, who }) => `${id} ${who}`)).toEqual(["S2 person"]);
+  });
+});
+
+describe("end of a test session", () => {
+  const done = (scenario: string, result: Result["result"] = "passed"): Result => ({ scenario, result, by: "agent", at: "", evidence: ["evidence/a.txt"] });
+  const automation: Automation = {
+    proposals: [
+      { scenario: "S1", decision: "automate", reason: "It is a calculation", level: "unit", script: ["Buy one"], checks: ["The total is $10"] },
+      { scenario: "S2", decision: "manual", reason: "Only a person can say if it is clear", limits: "A test can check the text, not if it is clear", prepare: ["An order"] },
+    ],
+  };
+
+  test("every tested scenario needs a decision about its automation", () => {
+    expect(automationProblems(automation, plan, [done("S1"), done("S2")], () => null)).toEqual([]);
+    expect(automationProblems({ proposals: [automation.proposals[1]] }, plan, [done("S1")], () => null)).toEqual(["S1 was tested, but nothing says if it should be automated"]);
+    // A blocked scenario was not tested, so nobody knows yet.
+    expect(automationProblems({ proposals: [] }, plan, [done("S1", "blocked")], () => null)).toEqual([]);
+  });
+
+  test("a script, a manual case and an existing test need what the next person will use", () => {
+    const problems = (proposal: object) => automationProblems({ proposals: [{ scenario: "S1", reason: "x", ...proposal }] }, plan, [], (file) => (file === "a.test.ts" ? 'test("adds the total")' : null));
+    expect(problems({ decision: "automate", level: "e2e" })).toEqual(['S1: "automate" needs "script"', 'S1: "automate" needs "checks"']);
+    expect(problems({ decision: "manual" })).toEqual(['S1: "manual" needs "limits"']);
+    expect(problems({ decision: "exists" })).toEqual(['S1: "exists" needs "test"']);
+    expect(problems({ decision: "exists", test: "a.test.ts > prices > adds the total" })).toEqual([]);
+    for (const test of ["a.test.ts > another name", "b.test.ts > adds the total", "a.test.ts"]) expect(problems({ decision: "exists", test })).toEqual([expect.stringContaining("was not found")]);
+    expect(problems({ decision: "automate", level: "screen", script: ["a"], checks: ["b"] })).toEqual(['S1: "level" must be one of: unit, integration, api, e2e']);
+  });
+
+  test("the page has the script to automate, and the manual case with its steps and limits", () => {
+    const page = automationPage({ product: "x", version: "1.0.0" } as Session, plan, automation);
+    const [automate, manual] = page.split("## Manual test cases");
+    expect(automate).toContain("**Script**\n\n1. Buy one");
+    expect(manual).toContain("**Limits:** A test can check the text");
+    expect(manual).toContain("**Steps**\n\n1. Look\n\n**Expected:** $10");
+  });
+
+  test("a note for the documentation needs its proof", () => {
+    const head = "| What is true | Kind | Proof |\n|---|---|---|\n";
+    expect(notesProblems(`${head}| The discount ends at midnight | rule | S1 |`)).toEqual([]);
+    expect(notesProblems(`${head}| The discount ends at midnight | rule | |`)).toHaveLength(1);
+  });
+
+  test("what was found while exploring is part of the plan", () => {
+    const found = { ...plan, scenarios: [...plan.scenarios, { ...plan.scenarios[1]!, id: "S3", exploratory: true as const }] };
+    expect(planProblems(found, analysis)).toEqual([]);
+    expect(planPage({ product: "x", version: "1.0.0" } as Session, found)).toContain("impact I2, found while exploring");
   });
 });
 

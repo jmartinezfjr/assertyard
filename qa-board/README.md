@@ -6,6 +6,7 @@ AI skills for the work of a QA analyst, from the analysis of a branch to what wa
 |---|---|
 | [analyse-branch](skills/analyse-branch/SKILL.md) | What to test, with the risk and the change behind each item |
 | [plan-tests](skills/plan-tests/SKILL.md) | A plan split between the agent and the person, and the tasks to create |
+| [test-version](skills/test-version/SKILL.md) | A companion for the tests: it does its own, guides the person, finds the cause of a failure and says what to automate |
 | [check-document](skills/check-document/SKILL.md) | Paths, emails, passwords and tokens that must leave a document |
 | [learn-product](skills/learn-product/SKILL.md) | New facts about a product, for a person to approve |
 | [product-assertyard](skills/product-assertyard/SKILL.md) | What is known about Assertyard. The other skills load it |
@@ -32,6 +33,8 @@ To use them in another project, install them from this repository:
 /plugin install qa --marketplace jmartinezfjr/assertyard
 ```
 
+The plugin has no version number, so each change in this repository is an update. To receive it, use `/plugin marketplace update assertyard`, or turn on the automatic update of the marketplace in `/plugin`.
+
 On the board, fill in the fields of a skill and choose **Open in Claude**. The [Claude app](https://claude.com/download) opens a new conversation with the command and the folder written, and you send it. Each click opens another conversation, so several skills can run at the same time.
 
 Without the app, copy the command, for example `/qa:analyse-branch main feature/versions assertyard 1.1.0`, and paste it in Claude Code. The page never asks for a password or a key, and the folder stays in your browser.
@@ -46,7 +49,9 @@ The work of a version lives in `qa-sessions/<product>-<version>`, so another con
 | `analysis.json`, `analysis.md` | Impacts, and the changed files that need no test |
 | `plan.json`, `plan.md` | Scenarios, who tests each one and why |
 | `tasks.md` | The tasks to create in the backlog, after a person approves them |
-| `results.jsonl` | One line for each result, with who tested and the evidence. A retest is a new line |
+| `results.jsonl` | One line for each result, with who tested, the evidence and the origin of a failure. A retest is a new line |
+| `automation.json`, `automation.md` | What to automate, with a script, and the manual test cases, with the reason and the limits |
+| `documentation.md` | What is now true about the product, with its proof |
 | `evidence/` | Screenshots, answers and logs |
 | `decisions.md` | Who decided what, and why |
 
@@ -56,13 +61,13 @@ The work of a version lives in `qa-sessions/<product>-<version>`, so another con
 - an impact that points to a file that did not change, or that has no scenario
 - a backlog item with no test of its own and no reason for that
 
-It also refuses a result with no evidence, or with a local path, an email or a password in the evidence.
+It also refuses a failure that does not say where it comes from, a tested scenario with no decision about its automation, an automated test that is not in the code, a result with no evidence, or with a local path, an email or a password in the evidence.
 
 ## Add a skill
 
 1. Copy the folder of a skill and keep the same sections. The page is made from them.
 2. Choose its stage: analyse, plan, prepare, test, report, release or learn.
-3. Keep the line that tells the agent to read [rules.md](rules.md). The rules of the team are only there.
+3. Keep the line that tells the agent to read [rules.md](rules.md). The rules of the team are only there. A skill that tests also uses [checks.md](checks.md): security, accessibility and speed.
 4. Run `npm run test:unit`. It names what is missing.
 
 ## Known limits

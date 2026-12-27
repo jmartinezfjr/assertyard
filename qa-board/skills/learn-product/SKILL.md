@@ -41,6 +41,8 @@ One of them came from a real bug. The right password was accepted after ten fail
 
 **Before step 1, read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`.** Its rules apply to every step. If you cannot read it, stop and say so.
 
+The person sent: `/qa:learn-product $ARGUMENTS`
+
 ## Steps
 
 1. The knowledge of a product is a skill named `product-$product`, next to this one: `${CLAUDE_PLUGIN_ROOT}/skills/product-$product`. Read all its files, if it exists. If the plugin folder is an installed copy, not a Git folder, change nothing in it, because the next update removes the change. Write in the repository of the plugin, and ask for its folder when you do not know it.

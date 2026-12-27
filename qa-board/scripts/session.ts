@@ -1,20 +1,20 @@
 // The files of a test session. The skills run this, and a person can run it too.
 //   start  <folder> --product <name> --version <number> --base <branch> --branch <branch>
 //   check  <folder>             checks analysis.json and plan.json, and writes pages that a person can read
-//   result <folder> <scenario> <passed|remark|failed|blocked> --by <agent|person> [--evidence <file>]... [--note <text>]
+//   result <folder> <scenario> <passed|remark|failed|blocked> --by <agent|person> [--evidence <file>]... [--note <text>] [--origin <version|old|environment|test|unknown>]
 //   status <folder>             what was tested and what is missing
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { analysisPage, analysisProblems, planPage, planProblems, resultProblems, statusOf, tasksOf, tasksPage, type Analysis, type Plan, type Result, type Session } from "../lib/session.ts";
+import { analysisPage, analysisProblems, automationPage, automationProblems, notesProblems, planPage, planProblems, resultProblems, statusOf, tasksOf, tasksPage, type Analysis, type Automation, type Plan, type Result, type Session } from "../lib/session.ts";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     product: { type: "string" }, version: { type: "string" }, base: { type: "string" }, branch: { type: "string" },
-    by: { type: "string" }, note: { type: "string" }, evidence: { type: "string", multiple: true, default: [] },
+    by: { type: "string" }, note: { type: "string" }, origin: { type: "string" }, evidence: { type: "string", multiple: true, default: [] },
   },
 });
 const [command, folder, scenario, outcome] = positionals;
@@ -70,9 +70,20 @@ if (command === "start") {
     writeFileSync(path("plan.md"), planPage(session, plan));
     writeFileSync(path("tasks.md"), tasksPage(tasksOf(session, analysis, plan)));
     console.log(`plan.md: ${plan.scenarios.length} scenarios\ntasks.md: the tasks to create, after a person approves them`);
+    if (existsSync(path("automation.json"))) {
+      const automation = read<Automation>("automation.json");
+      const gaps = automationProblems(automation, plan, readResults(), (file) => (existsSync(file) ? readFileSync(file, "utf8") : null));
+      if (gaps.length) stop(gaps);
+      writeFileSync(path("automation.md"), automationPage(session, plan, automation));
+      console.log(`automation.md: ${automation.proposals.length} proposals`);
+    }
+  }
+  if (existsSync(path("documentation.md"))) {
+    const gaps = notesProblems(readFileSync(path("documentation.md"), "utf8"));
+    if (gaps.length) stop(gaps);
   }
 } else if (command === "result") {
-  const result = { scenario, result: outcome, by: values.by, at: new Date().toISOString(), evidence: values.evidence, note: values.note } as Result;
+  const result = { scenario, result: outcome, by: values.by, at: new Date().toISOString(), evidence: values.evidence, note: values.note, origin: values.origin } as Result;
   const problems = resultProblems(result, read<Plan>("plan.json"), (file) => (existsSync(path(file)) ? readFileSync(path(file), "utf8") : null));
   if (problems.length) stop(problems);
   // One line for each result, only added: two people can test at the same time and nothing is lost.
@@ -88,6 +99,7 @@ if (command === "start") {
     console.log(`${tested} of ${total} scenarios tested`);
     for (const [name, ids] of Object.entries(results)) if (ids.length) console.log(`${name}: ${ids.join(", ")}`);
     for (const { id, who, title } of missing) console.log(`missing, ${who}: ${id} ${title}`);
+    if (!missing.length && !existsSync(path("automation.json"))) console.log("Next: say what to automate");
   }
 } else {
   stop(["Usage: session.ts <start|check|result|status> <folder> ..."]);
