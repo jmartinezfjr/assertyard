@@ -1,7 +1,7 @@
 import { findSensitive, isText } from "./document.ts";
 import type { Shape } from "./shape.ts";
 import { shapeProblems } from "./shape.ts";
-import { table } from "./table.ts";
+import { rowsOf, table } from "./table.ts";
 
 /**
  * A test session is a folder. Every skill reads it and writes to it, so the work can continue
@@ -12,6 +12,8 @@ export interface Session {
   version: string;
   base: string;
   branch: string;
+  /** The exact code that is tested. A branch can receive more commits during the session. */
+  commits: { base: string; branch: string };
   startedAt: string;
 }
 
@@ -48,6 +50,8 @@ export interface Scenario {
   why: string;
   steps: string[];
   expected: string;
+  /** Found while testing, not planned before. */
+  exploratory?: true;
 }
 
 export interface Plan {
@@ -61,6 +65,8 @@ export interface Plan {
 }
 
 export const RESULTS = ["passed", "remark", "failed", "blocked"] as const;
+/** Where a failure comes from. "old" also fails in the version before. */
+export const ORIGINS = ["version", "old", "environment", "test", "unknown"] as const;
 export interface Result {
   scenario: string;
   result: (typeof RESULTS)[number];
@@ -69,6 +75,24 @@ export interface Result {
   /** Files inside the session folder. */
   evidence: string[];
   note?: string;
+  origin?: (typeof ORIGINS)[number];
+}
+
+export const LEVELS = ["unit", "integration", "api", "e2e"] as const;
+export interface Proposal {
+  scenario: string;
+  /** "exists" when an automated test already proves it. */
+  decision: "automate" | "exists" | "manual";
+  reason: string;
+  level?: (typeof LEVELS)[number];
+  prepare?: string[];
+  script?: string[];
+  checks?: string[];
+  test?: string;
+  limits?: string;
+}
+export interface Automation {
+  proposals: Proposal[];
 }
 
 const RISKS = ["high", "medium", "low"] as const;
@@ -84,11 +108,20 @@ const PLAN: Shape = {
   scenarios: {
     list: {
       id: "text", impact: "text", title: "text", module: "text", item: "number?", related: "numbers?",
-      who: ["agent", "person"], why: "text", steps: "texts", expected: "text",
+      who: ["agent", "person"], why: "text", steps: "texts", expected: "text", exploratory: "yes?",
     },
   },
   skipped: { list: { item: "number", reason: "text" } },
   questions: "texts?",
+};
+
+const AUTOMATION: Shape = {
+  proposals: {
+    list: {
+      scenario: "text", decision: ["automate", "exists", "manual"], reason: "text", level: "text?",
+      prepare: "texts?", script: "texts?", checks: "texts?", test: "text?", limits: "text?",
+    },
+  },
 };
 
 const repeated = (ids: string[]) => [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))].map((id) => `${id} is used more than once`);
@@ -129,8 +162,39 @@ export function planProblems(value: unknown, { impacts, items }: Analysis): stri
 }
 
 /** `readFile` returns null when the file does not exist. */
+/** Every tested scenario has a decision, and each decision has what the next person needs. `readFile` returns null when a file of the product does not exist. */
+export function automationProblems(value: unknown, plan: Plan, results: Result[], readFile: (file: string) => string | null): string[] {
+  const shape = shapeProblems(value, AUTOMATION, "automation");
+  if (shape.length) return shape;
+  const { proposals } = value as Automation;
+  const tested = new Set(results.filter(({ result }) => result !== "blocked").map(({ scenario }) => scenario));
+  const isInCode = (test: string) => {
+    const [file = "", ...names] = test.split(" > ");
+    return names.length > 0 && Boolean(readFile(file)?.includes(names.at(-1)!));
+  };
+  const needs = {
+    automate: ["level", "script", "checks"],
+    exists: ["test"],
+    manual: ["limits"],
+  } as const;
+  return [
+    ...repeated(proposals.map(({ scenario }) => scenario)),
+    ...proposals.filter(({ scenario }) => !plan.scenarios.some(({ id }) => id === scenario)).map(({ scenario }) => `The plan has no scenario ${scenario}`),
+    ...plan.scenarios.filter(({ id }) => tested.has(id) && !proposals.some(({ scenario }) => scenario === id)).map(({ id }) => `${id} was tested, but nothing says if it should be automated`),
+    ...proposals.flatMap((proposal) => needs[proposal.decision].filter((field) => !proposal[field]?.length).map((field) => `${proposal.scenario}: "${proposal.decision}" needs "${field}"`)),
+    ...proposals.filter(({ test }) => test && !isInCode(test)).map(({ scenario, test }) => `${scenario}: the test "${test}" was not found. Write it as "path of the file > name in the code"`),
+    ...proposals.filter(({ level }) => level && !LEVELS.includes(level)).map(({ scenario }) => `${scenario}: "level" must be one of: ${LEVELS.join(", ")}`),
+  ];
+}
+
+/** The notes for the documentation: what is true, its kind and its proof. */
+export const notesProblems = (markdown: string): string[] =>
+  rowsOf(markdown)
+    .filter((cells) => cells.length !== 3 || cells.some((cell) => !cell))
+    .map(([fact = ""]) => `The note "${fact.slice(0, 60)}" needs three cells: what is true, its kind and its proof`);
+
 export function resultProblems(result: Result, plan: Plan, readFile: (file: string) => string | null): string[] {
-  const { scenario, evidence, note } = result;
+  const { scenario, evidence, note, origin } = result;
   const outside = (file: string) => /^([a-z]:|[\\/])|(^|[\\/])\.\.([\\/]|$)/i.test(file);
   const files = evidence.map((file) => ({ file, text: outside(file) ? null : readFile(file) }));
   return [
@@ -138,6 +202,8 @@ export function resultProblems(result: Result, plan: Plan, readFile: (file: stri
     ...(RESULTS.includes(result.result) ? [] : [`The result must be one of: ${RESULTS.join(", ")}`]),
     ...(["agent", "person"].includes(result.by) ? [] : ["Say who tested: agent or person"]),
     ...(result.result !== "passed" && !note ? [`A result "${result.result}" needs a note that explains it`] : []),
+    ...(result.result === "failed" && !origin ? [`A failure needs its origin: ${ORIGINS.join(", ")}`] : []),
+    ...(origin && !ORIGINS.includes(origin) ? [`The origin must be one of: ${ORIGINS.join(", ")}`] : []),
     ...(result.result !== "blocked" && !evidence.length ? ["A result needs evidence. Without it, nobody can check the test"] : []),
     ...files.filter(({ text }) => text === null).map(({ file }) => `The evidence ${file} is not in the session folder`),
     ...files.flatMap(({ file, text }) => (text && isText(file) ? findSensitive(text).map(({ line, kind }) => `${file}:${line} has private data: ${kind}. Remove it first`) : [])),
@@ -182,9 +248,9 @@ export function statusOf(plan: Plan, results: Result[]) {
   };
 }
 
-export const analysisPage = ({ product, version, base, branch }: Session, { summary, items, impacts, ignored, notChecked }: Analysis) => `# What to test in ${product} ${version}
+export const analysisPage = ({ product, version, base, branch, commits }: Session, { summary, items, impacts, ignored, notChecked }: Analysis) => `# What to test in ${product} ${version}
 
-Changes from \`${base}\` to \`${branch}\`. ${summary}
+Changes from \`${base}\` to \`${branch}\`, at commit \`${commits.branch.slice(0, 7)}\`. ${summary}
 
 ## Impacts
 
@@ -213,7 +279,7 @@ ${before.length ? before.map((text) => `- [ ] ${text}`).join("\n") : "Nothing to
 ${(["person", "agent"] as const)
   .map((who) => {
     const own = scenarios.filter((scenario) => scenario.who === who);
-    return `\n## ${who === "person" ? "For the person" : "For the agent"}\n\n${own.map((scenario) => `### ${scenario.id}. ${scenario.title}\n\n${scenario.item ? `Item ${scenario.item}` : `Version, ${scenario.module}`}, impact ${scenario.impact}. ${scenario.why}\n\n${scenario.steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}\n\n**Expected:** ${scenario.expected}`).join("\n\n") || "Nothing."}\n`;
+    return `\n## ${who === "person" ? "For the person" : "For the agent"}\n\n${own.map((scenario) => `### ${scenario.id}. ${scenario.title}\n\n${scenario.item ? `Item ${scenario.item}` : `Version, ${scenario.module}`}, impact ${scenario.impact}${scenario.exploratory ? ", found while exploring" : ""}. ${scenario.why}\n\n${scenario.steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}\n\n**Expected:** ${scenario.expected}`).join("\n\n") || "Nothing."}\n`;
   })
   .join("")}
 ## Items with no test of their own
@@ -224,6 +290,26 @@ ${skipped.length ? skipped.map(({ item, reason }) => `- ${item}: ${reason}`).joi
 
 ${questions.length ? questions.map((text) => `- ${text}`).join("\n") : "None."}
 `;
+
+const list = (items: string[] = []) => items.map((item, index) => `${index + 1}. ${item}`).join("\n") || "Nothing.";
+
+/** Scripts for whoever automates, and test cases for whoever tests by hand. */
+export function automationPage({ product, version }: Session, { scenarios }: Plan, { proposals }: Automation): string {
+  const section = (title: string, decision: Proposal["decision"], body: (proposal: Proposal, scenario: Scenario) => string) => {
+    const own = proposals.filter((proposal) => proposal.decision === decision);
+    const texts = own.map((proposal) => {
+      const scenario = scenarios.find(({ id }) => id === proposal.scenario)!;
+      return `### ${scenario.id}. ${scenario.title}\n\n${proposal.reason}\n\n${body(proposal, scenario)}`;
+    });
+    return `## ${title}\n\n${texts.join("\n\n") || "Nothing."}\n`;
+  };
+  return [
+    `# What to automate after ${product} ${version}\n`,
+    section("To automate", "automate", ({ level, prepare, script, checks }) => `**Level:** ${level}\n\n**Prepare**\n\n${list(prepare)}\n\n**Script**\n\n${list(script)}\n\n**Checks**\n\n${list(checks)}`),
+    section("Manual test cases", "manual", ({ prepare, limits }, { steps, expected }) => `**Limits:** ${limits}\n\n**Before**\n\n${list(prepare)}\n\n**Steps**\n\n${list(steps)}\n\n**Expected:** ${expected}`),
+    section("Already automated", "exists", ({ test }) => `**Test:** \`${test}\``),
+  ].join("\n");
+}
 
 export const tasksPage = (tasks: Task[]) => `# Tasks to create
 

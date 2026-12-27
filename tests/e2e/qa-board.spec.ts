@@ -7,6 +7,7 @@ test("the board shows every skill in the stage of its work", async ({ page }) =>
   await board.goto();
   await expect(board.stage("Analyse").getByRole("link")).toHaveText(["Find what to test in a branch"]);
   await expect(board.stage("Plan").getByRole("link")).toHaveText(["Plan the tests of a version"]);
+  await expect(board.stage("Test").getByRole("link")).toHaveText(["Test with a companion"]);
   await expect(page.getByRole("row", { name: /^Assertyard/ })).toContainText("2026-12-26");
   const folders = (await readdir("qa-board/skills")).filter((folder) => !folder.startsWith("product-"));
   for (const folder of folders) await expect(page.getByRole("list").locator(`a[href="/qa-board/${folder}"]`)).toBeVisible();
@@ -58,6 +59,16 @@ test("a skill opens in the Claude app only when nothing is missing, and the fold
   await board.goto();
   await board.open("Find what to test in a branch");
   await expect(board.folder).toHaveValue("C:\\my projects\\shop");
+});
+
+test.describe("in a browser in Portuguese", () => {
+  test.use({ locale: "pt-BR" });
+  test("the command asks for an answer in Portuguese", async ({ page }) => {
+    const board = new BoardPage(page);
+    await board.goto();
+    await board.open("Test with a companion");
+    await expect(board.command).toHaveText("/qa:test-version <session> <address> --language pt-BR");
+  });
 });
 
 test("an unknown skill is not found", async ({ page }) => {

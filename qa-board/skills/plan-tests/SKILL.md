@@ -42,6 +42,8 @@ The agent proved the silent risk by running the smoke test with a wrong commit. 
 
 **Before step 1, read the whole file `${CLAUDE_PLUGIN_ROOT}/rules.md`.** Its rules apply to every step. If you cannot read it, stop and say so.
 
+The person sent: `/qa:plan-tests $ARGUMENTS`
+
 ## Steps
 
 1. Read `$session/session.json` and `$session/analysis.json`. If a skill named `product-<product>` exists, load it. If the analysis is missing, say so and stop. If the plan already exists, run the `status` command of step 10, say what is missing and who tests it, and continue from there.
@@ -84,7 +86,7 @@ The agent proved the silent risk by running the smoke test with a wrong commit. 
    ```
 
 9. Show the person the split, the questions and `$session/tasks.md`. **Create nothing in the backlog before they approve the list.** After that, use the tool of the backlog that this conversation has. With none, give them the list to create. Link each task of a module to its related items.
-10. During the tests, save the evidence in `$session/evidence` and record each result. Remove local paths and passwords from a text before you save it: the script refuses them. A retest is a new line, never a change in the old one:
+10. To test, use `/qa:test-version $session <address>`. It runs the scenarios of the agent and guides the person. To record a result without it, save the evidence in `$session/evidence` and run the command below. Remove local paths and passwords from a text before you save it: the script refuses them. A retest is a new line, never a change in the old one:
 
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" result "$session" S1 passed --by agent --evidence evidence/S1.png
