@@ -55,13 +55,14 @@ The files of this skill use these short names:
 
 - **status**, what was tested and what is missing: `node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" status "$session"`
 - **result**, records one scenario: `node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" result "$session" S1 passed --by agent --evidence evidence/S1.txt`
+- **update**, takes the new commits of the branch, such as the fix of a failure: `node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" update "$session"`
 - **check**, checks the files of the session and writes their pages: `node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" check "$session"`
 - **check-document**, looks for private data: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-document.ts" <file>...`
 - **checks list**, security, accessibility and speed: `${CLAUDE_PLUGIN_ROOT}/checks.md`
 
 ## Steps
 
-1. Read `$session/session.json`, `analysis.json` and `plan.json`, and load the skill `product-<product>` if it exists. Run **status** to see what is missing. With no plan, stop and give the command `/qa:plan-tests $session`.
+1. Read `$session/session.json`, `analysis.json` and `plan.json`, and load the skill `product-<product>` if it exists. Run **status** to see what is missing. If it says that the branch has other commits now, ask the person if they belong to this session. If they do, run **update**, and add to the analysis and to the plan what the new commits need. With no plan, stop and give the command `/qa:plan-tests $session`.
 2. Check the environment at `$address` before any test:
    - It must run the version of the session. If it shows another one, stop and say which.
    - `localhost`, or a name with test, staging, qa or dev, is a test environment. **Any other address is production.** There, say what you would do, which data it would write and whom it could block, and wait for a clear yes. Write the yes in `$session/decisions.md`. Never try wrong passwords, delete data or send many requests in production.

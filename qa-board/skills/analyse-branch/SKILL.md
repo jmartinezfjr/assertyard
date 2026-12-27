@@ -55,7 +55,7 @@ The person sent: `/qa:analyse-branch $ARGUMENTS`
    node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" start "qa-sessions/$product-$version" --product "$product" --version "$version" --base "$base" --branch "$branch"
    ```
 
-   It prints the changed files. If the session exists, read its files and continue from there.
+   It prints the changed files, and keeps the exact commit of each branch in `session.json`. If the session exists, read its files and continue from there. When the branch received a correction that must be in this session, run the same script with `update "qa-sessions/$product-$version"`, and analyse what is new.
 3. Read the difference of every changed file: `git diff $base...$branch -- <file>`. Then look for who uses what changed, because the risk is often in a file that did not change.
 4. Find the backlog items in the messages of the commits (`git log $base..$branch`), such as `AB#123`. An item can also be only in the changelog or in the known bugs of the product, so look there too. Read the items if you have access. If you do not, write that in `notChecked`.
 5. For each impact, ask what a person who uses the product could notice. Look at:

@@ -12,6 +12,8 @@ export interface Session {
   version: string;
   base: string;
   branch: string;
+  /** The exact code that is tested. A branch can receive more commits during the session. */
+  commits: { base: string; branch: string };
   startedAt: string;
 }
 
@@ -246,9 +248,9 @@ export function statusOf(plan: Plan, results: Result[]) {
   };
 }
 
-export const analysisPage = ({ product, version, base, branch }: Session, { summary, items, impacts, ignored, notChecked }: Analysis) => `# What to test in ${product} ${version}
+export const analysisPage = ({ product, version, base, branch, commits }: Session, { summary, items, impacts, ignored, notChecked }: Analysis) => `# What to test in ${product} ${version}
 
-Changes from \`${base}\` to \`${branch}\`. ${summary}
+Changes from \`${base}\` to \`${branch}\`, at commit \`${commits.branch.slice(0, 7)}\`. ${summary}
 
 ## Impacts
 
