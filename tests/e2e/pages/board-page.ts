@@ -13,9 +13,6 @@ export class BoardPage {
   get openButton() {
     return this.page.getByRole("link", { name: "Open in Claude" });
   }
-  get folder() {
-    return this.page.getByLabel("Folder of the project on this computer");
-  }
   get message() {
     return this.page.getByRole("status");
   }
@@ -36,6 +33,16 @@ export class BoardPage {
   }
   async fill(field: string, value: string) {
     await this.page.getByLabel(field, { exact: true }).fill(value);
+  }
+  async choose(field: string, option: string) {
+    await this.page.getByLabel(field, { exact: true }).selectOption(option);
+  }
+  options(field: string) {
+    return this.page.getByLabel(field, { exact: true }).getByRole("option");
+  }
+  /** The command is only for who has no app, so it starts closed. */
+  async showCommand() {
+    await this.page.getByText("First time here, or no Claude app?").click();
   }
   async copy() {
     await this.page.getByRole("button", { name: "Copy command" }).click();

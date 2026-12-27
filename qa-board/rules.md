@@ -6,6 +6,8 @@ Every skill follows these rules. Change them here, and all the skills use the ne
 
 - Each statement points to its evidence: a file and line, a screenshot, an answer of the API or a log.
 - Start with the check that can find a problem soonest: the code, the API, the database or the screen. Before something is said to work, what a person can see is proved on the screen, with a picture. When that is not possible, the document says which cases, why, and how they were proved.
+- What was used to test is kept: every script, with what it printed. Another person can run it again and see the same.
+- A bug has all that a developer needs to repeat it, the cause with its proof, and a suggested fix. The suggestion is never applied without the developer.
 - What was not checked is written as not checked. Never fill a gap with a guess.
 - When two sources disagree, show both and ask. Do not choose one in silence.
 

@@ -35,9 +35,17 @@ To use them in another project, install them from this repository:
 
 The plugin has no version number, so each change in this repository is an update. To receive it, use `/plugin marketplace update assertyard`, or turn on the automatic update of the marketplace in `/plugin`.
 
-On the board, fill in the fields of a skill and choose **Open in Claude**. The [Claude app](https://claude.com/download) opens a new conversation with the command and the folder written, and you send it. Each click opens another conversation, so several skills can run at the same time.
+On the board, fill in the fields of a skill and choose **Open in Claude**. The [Claude app](https://claude.com/download) opens a new conversation with everything written, and you send it. Each click opens another conversation, so several skills can run at the same time. The page never asks for a password or a key.
 
-Without the app, copy the command, for example `/qa:analyse-branch main feature/versions assertyard 1.1.0`, and paste it in Claude Code. The page never asks for a password or a key, and the folder stays in your browser.
+The board asks only for what it cannot know:
+
+| Step | It asks for | It finds alone |
+|---|---|---|
+| Find what to test | The main branch and the new branch. Each one is a name, a link in the repository, a pull request or a folder of the project | The product, the version, the exact commits, and a copy of the code when the link is of another repository |
+| Plan the tests | The analysis: one from the list, or the link of its page | The session and its branches |
+| Test with a companion | The plan, from the list, and where the version is running | The rest is in the session |
+
+Without the app, the command is at the end of the form. For example: `/qa:analyse-branch main feature/versions`.
 
 ## A test session is a folder
 
@@ -54,7 +62,9 @@ The work of a version lives in `qa-sessions/<product>-<version>`, so another con
 | `automation.json`, `automation.md` | What to automate, with a script, and the manual test cases, with the reason and the limits |
 | `release-notes.md` | The suggested notes of the version, with the problems that are still open |
 | `documentation.md` | What is now true about the product, with its proof |
+| `bugs.json`, `bugs/` | One page for each bug, ready for a developer: steps, a script that repeats it, what it printed, the cause and a suggested fix |
 | `evidence/` | Screenshots, answers and logs |
+| `evidence/scripts/` | Every script that the agent used |
 | `decisions.md` | Who decided what, and why |
 
 `node qa-board/scripts/session.ts check <folder>` refuses:
@@ -63,7 +73,7 @@ The work of a version lives in `qa-sessions/<product>-<version>`, so another con
 - an impact that points to a file that did not change, or that has no scenario
 - a backlog item with no test of its own and no reason for that
 
-It also refuses a failure that does not say where it comes from, a tested scenario with no decision about its automation, an automated test that is not in the code, a result that does not say if it was proved on the screen, a result with no evidence, or with a local path, an email or a password in the evidence.
+It also refuses a failure that does not say where it comes from, a failure of the product with no bug that a developer can repeat, a result of the agent with no script and no reason, a tested scenario with no decision about its automation, an automated test that is not in the code, a result that does not say if it was proved on the screen, a result with no evidence, or with a local path, an email or a password in the evidence.
 
 ## Add a skill
 
@@ -74,5 +84,7 @@ It also refuses a failure that does not say where it comes from, a tested scenar
 
 ## Known limits
 
+- The link of a pull request works for GitHub and GitLab. For Azure DevOps and Bitbucket, use the link of the branch.
+- A copy of another repository stays in `qa-sessions/code`. Delete it when the tests are over.
 - The check of a document finds patterns, not meaning. Names of people and what is inside pictures need a person.
 - The scripts prove that the analysis is complete, not that it is right. Next, the [known defects](../docs/test-strategy.md#do-the-tests-notice-a-bug) will measure how many problems it finds.

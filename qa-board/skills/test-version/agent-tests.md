@@ -33,8 +33,11 @@ There is no fixed order. For each scenario, ask: **which check finds a problem h
    | Database | Read what was written, only with `select`, and only in a test database |
    | Logs | The time of your action: errors, warnings and private data that should not be there |
 
-6. Save the evidence in the `evidence` folder of the session: what you did, what you received and the version. Take out local paths, tokens and passwords, and cover private data before you take a picture.
-7. Record it with **result**. Use `--screen` with the picture, or `--no-screen "reason"`:
+6. **Save every script in `evidence/scripts` before you run it**, also the small ones: a request, a query, the steps in the browser. Never test with code that exists only in the conversation, because nobody can repeat it. Give it the name of the scenario, such as `S1.mjs`. One script can serve several scenarios.
+   - It receives the address as an argument, creates its own data, and prints what it expected and what it received.
+   - It has no password, token or local path. It reads them from the environment, or uses the accounts that it created.
+7. Save the evidence in the `evidence` folder of the session: what you did, what you received and the version. Take out local paths, tokens and passwords, and cover private data before you take a picture.
+8. Record it with **result**. Use `--screen` with the picture, or `--no-screen "reason"`, and `--script` with the script. `--no-script "reason"` is only for what you did by hand or with a test that the project already has:
 
    - `passed`: all that was expected happened, and you saw it
    - `remark`: it works, but somebody should know something

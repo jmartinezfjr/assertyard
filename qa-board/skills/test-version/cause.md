@@ -16,6 +16,4 @@
 5. **Separate proof from guess.** "Proved" needs a file and line, and a test that shows it: change one thing and the result changes. Everything else is "probable", with what is missing to prove it.
 6. **Look around.** Where else is the same code used? The same problem can be on another screen.
 
-Before you propose a new bug, look for the same one in the backlog and in the known bugs of the product. Show the text of the bug and wait: the person decides if it is created.
-
-The bug has: steps, expected, actual, version, environment, how often, cause with proof, evidence, and which test would have found it.
+When it is a failure of the product, prepare it for the developer as in [bug.md](bug.md).

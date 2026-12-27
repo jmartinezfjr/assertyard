@@ -1,8 +1,8 @@
 ---
 name: analyse-branch
 description: Compares two branches and lists what to test, with the risk, the reason and the change in the code behind each item. Use when a version, a branch or a pull request has to be tested and nobody knows yet what it affects.
-argument-hint: "[base] [branch] [product] [version]"
-arguments: base branch product version
+argument-hint: "[main branch] [new branch]"
+arguments: base branch
 allowed-tools: Read Grep Glob Bash(git diff *) Bash(git log *) Bash(git show *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" *)
 metadata:
   stage: analyse
@@ -17,15 +17,13 @@ metadata:
 
 ## Fields
 
-- `base`: Branch, tag or commit to compare with, for example `main`
-- `branch`: Branch, tag or commit to test, for example `feature/versions`
-- `product`: Product, for example `assertyard`
-- `version`: Version to test, for example `1.1.0`
+- `base`: Main branch, for example `main`. Its name, its link in the repository, or a folder of the project on this computer
+- `branch`: New branch, for example `feature/versions`. The same, or the link of a pull request
 
 ## Needs
 
-- The code of the product, with both branches up to date
-- Git and Node 24
+- The two branches. The product, the version and the changes are found in the code
+- Git, with access to the repository, and Node 24
 - Optional: access to the backlog, and a knowledge skill of the product
 
 ## Delivers
@@ -33,6 +31,7 @@ metadata:
 - A list of impacts, from the highest risk to the lowest, each with the changed file that led to it
 - The changed files that need no test, with the reason
 - What could not be checked
+- If you want, a private page with a link to share
 
 ## Example
 
@@ -46,16 +45,18 @@ One high risk was easy to miss: the smoke test reads the expected commit from a 
 
 ## Steps
 
-1. If a skill named `product-$product` exists, load it. It has the rules, the screens and the past bugs of the product.
-2. Go to the root of the product's repository, and stay there for every command. The session folder is `qa-sessions/$product-$version`. Start it:
+1. Stay in the folder where this conversation started, for every command. Start the session:
 
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" start "qa-sessions/$product-$version" --product "$product" --version "$version" --base "$base" --branch "$branch"
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" start --base "$base" --branch "$branch"
    ```
 
-   It prints the changed files, and keeps the exact commit of each branch in `session.json`. If the session exists, read its files and continue from there. When the branch received a correction that must be in this session, run the same script with `update "qa-sessions/$product-$version"`, and analyse what is new.
-3. Read the difference of every changed file: `git diff $base...$branch -- <file>`. Then look for who uses what changed, because the risk is often in a file that did not change.
-4. Find the backlog items in the messages of the commits (`git log $base..$branch`), such as `AB#123`. An item can also be only in the changelog or in the known bugs of the product, so look there too. Read the items if you have access. If you do not, write that in `notChecked`.
+   It finds the code from a name, a link or a folder, and prints the folder of the session, the product, the version, the commit of each branch, the folder of the code and the changed files. Tell the person the product, the version and the notes in one or two lines, so they can correct them. A correction is a new start with `--product` or `--version`. If the command refuses, say what it asks for and stop. Do not guess another branch.
+
+   If the session exists, read its files and continue from there. When the branch received a correction that must be in this session, run the same script with `update <session>`, and analyse what is new.
+2. If a skill named `product-<product>` exists, load it. It has the rules, the screens and the past bugs of the product.
+3. Read the difference of every changed file: `git diff <main commit>...<new commit> -- <file>`, in the folder of the code. Then look for who uses what changed, because the risk is often in a file that did not change.
+4. Find the backlog items in the messages of the commits (`git log <main commit>..<new commit>`), such as `AB#123`. An item can also be only in the changelog or in the known bugs of the product, so look there too. Read the items if you have access. If you do not, write that in `notChecked`.
 5. For each impact, ask what a person who uses the product could notice. Look at:
    - business rules, limits and calculations
    - permissions, and data of one customer that another one could see
@@ -88,7 +89,7 @@ One high risk was easy to miss: the smoke test reads the expected commit from a 
 7. Check it, and correct what it reports. Every changed file must be behind an impact or be ignored with a reason:
 
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" check "qa-sessions/$product-$version"
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/session.ts" check "<session>"
    ```
 
-8. Tell the person the highest risks and what was not checked, with a link to `analysis.md`. The next step is `/qa:plan-tests qa-sessions/$product-$version`.
+8. Tell the person the highest risks and what was not checked, with a link to `analysis.md`. Then offer, in this order: to plan the tests now, with `/qa:plan-tests <session>`, and to make a page of the analysis with a link, for somebody who is not on this computer. Make the page only after a yes, with the tool for pages of this conversation, after `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-document.ts" <session>/analysis.md` finds nothing. It is private until the person shares it. Its text is the whole `analysis.md`, with the product, the version and the two commits, because `plan-tests` can start from that link.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CommandBuilder } from "@/components/qa-board/command-builder";
-import { isBoardOn, listSkills } from "@/server/qa-board";
+import { isBoardOn, listSessions, listSkills, projectFolder } from "@/server/qa-board";
 
 type Props = { params: Promise<{ skill: string }> };
 
@@ -28,19 +28,15 @@ const Items = ({ title, items }: { title: string; items: string[] }) => (
 
 export default async function SkillPage(props: Props) {
   const skill = await findSkill(props);
+  const sessions = await listSessions();
+  const fields = skill.fields.map((field) => ({ ...field, options: sessions.filter(({ files }) => field.choose && files.includes(field.choose)).map(({ folder, title }) => ({ value: folder, title })) }));
   return (
     <>
       <h1>{skill.title}</h1>
       <Items title="Use it when" items={skill.useWhen} />
-      <h2>Command</h2>
-      <p>
-        Fill in the fields and open the skill in your Claude app. It starts a new conversation with the command written, and you send it. You can open several skills, and
-        they run at the same time.
-      </p>
-      <CommandBuilder skill={{ name: skill.name, fields: skill.fields }} />
-      <p>
-        The first time, install the skills. Send this in Claude Code: <code>/plugin install qa --marketplace jmartinezfjr/assertyard</code>
-      </p>
+      <h2>Start</h2>
+      <p>Your own Claude does the work, so it opens in a new conversation with everything written. You only send it. Several skills can run at the same time.</p>
+      <CommandBuilder name={skill.name} fields={fields} folder={projectFolder()} />
       <div className="sides">
         <Items title="What it needs" items={skill.needs} />
         <Items title="What it delivers" items={skill.delivers} />

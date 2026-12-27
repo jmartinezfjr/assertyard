@@ -3,11 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
-import { isBoardOn, listSkills } from "@/server/qa-board";
+import { isBoardOn, listSessions, listSkills } from "@/server/qa-board";
 
+import { bugPage, bugProblems, withoutBug, type Bug } from "../../qa-board/lib/bug.ts";
 import { findSensitive } from "../../qa-board/lib/document.ts";
 import { analysisProblems, automationPage, automationProblems, notesProblems, planPage, planProblems, resultProblems, resultsPage, statusOf, tasksOf, type Analysis, type Automation, type Plan, type Result, type Session } from "../../qa-board/lib/session.ts";
-import { claudeLink, commandOf, factProblems, factsOf, folderOf, frontmatterOf, isFullPath, parseSkill } from "../../qa-board/lib/skills.ts";
+import { claudeLink, commandOf, factProblems, factsOf, frontmatterOf, parseSkill } from "../../qa-board/lib/skills.ts";
 
 const SKILLS = "qa-board/skills";
 const folders = readdirSync(SKILLS);
@@ -37,6 +38,12 @@ describe("skills of the QA board", () => {
     expect(() => parseSkill("x", text.replace("- `file`:", "- `other`:"))).toThrow("does not describe the field file");
   });
 
+  test("a field has a note, and can be chosen from the sessions that have a file", () => {
+    const [analysis] = parseSkill("plan-tests", read("plan-tests")).fields;
+    expect(analysis).toMatchObject({ name: "analysis", label: "Branch analysis", choose: "analysis.json", note: "The link of its page, or its file" });
+    expect(parseSkill("analyse-branch", read("analyse-branch")).fields.map(({ label, choose }) => [label, choose])).toEqual([["Main branch", undefined], ["New branch", undefined]]);
+  });
+
   test("the command keeps a gap for each empty field and quotes a value with spaces", () => {
     const fields = ["base", "branch"].map((name) => ({ name, label: name, example: name }));
     expect(commandOf({ name: "analyse-branch", fields }, { branch: "my branch" })).toBe('/qa:analyse-branch <base> "my branch"');
@@ -48,7 +55,7 @@ describe("skills of the QA board", () => {
     expect(links.filter((file) => !files.includes(file))).toEqual([]);
     expect(links.toSorted()).toEqual(expect.arrayContaining(files.filter((file) => file !== "SKILL.md")));
     // Only SKILL.md gets the values of the command. In another file they would stay as a variable.
-    for (const file of files.filter((name) => name !== "SKILL.md")) expect(read(folder, file)).not.toMatch(/\$\{?(CLAUDE_|session|product)/);
+    for (const file of files.filter((name) => name !== "SKILL.md")) expect(read(folder, file)).not.toMatch(/\$\{?(CLAUDE_|analysis|plan|source|address)/);
   });
 });
 
@@ -60,19 +67,7 @@ describe("link that opens a skill in the Claude app", () => {
     expect([...link.searchParams]).toEqual([["q", command], ["folder", "C:\\my projects\\a&b"]]);
     // An app can read "+" as a plus sign, so a space must not become one.
     expect(link.search).not.toContain("+");
-  });
-
-  test.each([
-    ['"C:\\my projects\\shop"', "C:\\my projects\\shop", true],
-    ["  D:/shop ", "D:/shop", true],
-    ["/home/ana/shop", "/home/ana/shop", true],
-    ["~/shop", "~/shop", true],
-    ["shop", "shop", false],
-    ["../shop", "../shop", false],
-    ["", "", false],
-  ])("reads the folder %j", (typed, folder, full) => {
-    expect(folderOf(typed)).toBe(folder);
-    expect(isFullPath(folder)).toBe(full);
+    expect(claudeLink("/qa:x")).toBe("claude://code/new?q=%2Fqa%3Ax");
   });
 });
 
@@ -167,7 +162,7 @@ describe("test session", () => {
   });
 
   test("evidence and notes with private data are refused, and the message gives the line and not the value", () => {
-    const result: Result = { scenario: "S1", result: "remark", by: "agent", at: "", evidence: ["evidence/log.txt"], note: "Slow", screen: "It is only in the log" };
+    const result: Result = { scenario: "S1", result: "remark", by: "agent", at: "", evidence: ["evidence/log.txt"], note: "Slow", screen: "It is only in the log", noScript: "Read by hand" };
     const log = "All passed\nRUN C:/Users/ana/project";
     expect(resultProblems(result, plan, () => log)).toEqual(["evidence/log.txt:2 has private data: local path. Remove it first"]);
     expect(resultProblems({ ...result, note: "Sent to ana.silva@company.com.br" }, plan, () => "")).toEqual(["The note has private data: email. Remove it first"]);
@@ -176,10 +171,10 @@ describe("test session", () => {
   });
 
   test("a result needs evidence inside the folder, and a note when it did not pass", () => {
-    const result: Result = { scenario: "S1", result: "passed", by: "agent", at: "", evidence: ["evidence/a.png"], screen: "It is only in the log" };
+    const result: Result = { scenario: "S1", result: "passed", by: "agent", at: "", evidence: ["evidence/a.png"], screen: "It is only in the log", script: "evidence/scripts/S1.mjs" };
     expect(resultProblems(result, plan, () => "")).toEqual([]);
     expect(resultProblems({ ...result, evidence: [] }, plan, () => "")).toHaveLength(1);
-    expect(resultProblems(result, plan, () => null)).toHaveLength(1);
+    expect(resultProblems({ ...result, script: undefined, noScript: "Read by hand" }, plan, () => null)).toHaveLength(1);
     for (const file of ["../a.png", "C:/a.png", "/a.png"]) expect(resultProblems({ ...result, evidence: [file] }, plan, () => "")).toHaveLength(1);
     expect(resultProblems({ ...result, result: "failed" }, plan, () => "")).toEqual(['A result "failed" needs a note that explains it', "A failure needs its origin: version, old, environment, test, unknown"]);
     expect(resultProblems({ ...result, result: "failed", note: "Wrong total", origin: "version" }, plan, () => "")).toEqual([]);
@@ -187,7 +182,7 @@ describe("test session", () => {
   });
 
   test("a result says if it was proved on the screen, with a picture, or why it was not", () => {
-    const result: Result = { scenario: "S1", result: "passed", by: "agent", at: "", evidence: ["evidence/a.txt"] };
+    const result: Result = { scenario: "S1", result: "passed", by: "agent", at: "", evidence: ["evidence/a.txt"], script: "evidence/scripts/S1.mjs" };
     const problems = (more: Partial<Result>) => resultProblems({ ...result, ...more }, plan, () => "");
     expect(problems({})).toEqual(["Say if it was proved on the screen: --screen, or --no-screen with the reason"]);
     expect(problems({ screen: true })).toEqual(["A proof on the screen needs a picture of it in the evidence"]);
@@ -195,6 +190,16 @@ describe("test session", () => {
     // A person can say what they saw, with no picture.
     expect(problems({ screen: true, by: "person" })).toEqual([]);
     expect(problems({ screen: "Only for ana.silva@company.com.br" })).toEqual(["The reason has private data: email. Remove it first"]);
+  });
+
+  test("a result of the agent has its script, or why there is none", () => {
+    const result: Result = { scenario: "S1", result: "passed", by: "agent", at: "", evidence: ["evidence/a.txt"], screen: "It is only in the log" };
+    const problems = (more: Partial<Result>, text: string | null = "") => resultProblems({ ...result, ...more }, plan, (file) => (file.endsWith(".mjs") ? text : ""));
+    expect(problems({})).toEqual(["Give the script of the test: --script, or --no-script with the reason"]);
+    expect(problems({ noScript: "Read by hand" })).toEqual([]);
+    expect(problems({ by: "person" })).toEqual([]);
+    expect(problems({ script: "evidence/scripts/S1.mjs" }, null)).toEqual(["The evidence evidence/scripts/S1.mjs is not in the session folder"]);
+    expect(problems({ script: "evidence/scripts/S1.mjs" }, 'open("C:/Users/ana/x")')).toEqual(["evidence/scripts/S1.mjs:1 has private data: local path. Remove it first"]);
   });
 
   test("the results start with what was not proved on the screen, and show an earlier result", () => {
@@ -264,6 +269,48 @@ describe("end of a test session", () => {
   });
 });
 
+describe("bug for a developer", () => {
+  const failed: Result = { scenario: "S1", result: "failed", origin: "version", by: "agent", at: "", evidence: ["evidence/a.png"], screen: true };
+  const bug: Bug = {
+    id: "B1", scenario: "S1", title: "The total ignores the discount", severity: "high", environment: "Test", frequency: "10 of 10",
+    steps: ["Buy one"], expected: "$10", actual: "$12", evidence: ["evidence/a.png"],
+    script: "evidence/scripts/B1.mjs", run: "node B1.mjs http://localhost:3000", output: "evidence/B1.txt",
+    cause: "The discount is read after the total", proved: true, proof: "With the two lines changed, the total is $10", where: ["src/price.ts:2"],
+    fix: "Read the discount first", fixRisk: "The tax uses the same function", fixTest: "Unit: one item of $12 with $2 off is $10",
+  };
+  const files: Record<string, string> = { "evidence/a.png": "", "evidence/scripts/B1.mjs": "console.log(1)", "evidence/B1.txt": "BUG: expected $10, got $12" };
+  const problems = (more: Partial<Bug>, results = [failed]) => bugProblems({ bugs: [{ ...bug, ...more }] }, plan, results, (file) => files[file] ?? null, (file) => (file === "src/price.ts" ? "a\nb" : null));
+
+  test("every failure of the product needs a bug. One of the environment or of the test does not", () => {
+    expect(problems({})).toEqual([]);
+    expect(bugProblems({ bugs: [] }, plan, [failed], () => null, () => null)).toEqual(["S1 failed, but no bug explains it"]);
+    for (const origin of ["environment", "test"] as const) expect(withoutBug(plan, [{ ...failed, origin }], [])).toEqual([]);
+    for (const origin of ["old", "unknown"] as const) expect(withoutBug(plan, [{ ...failed, origin }], [])).toEqual(["S1"]);
+    // Corrected and tested again.
+    expect(withoutBug(plan, [failed, { ...failed, result: "passed" }], [])).toEqual([]);
+  });
+
+  test("what a developer cannot use is refused", () => {
+    expect(problems({ script: undefined })).toEqual(['B1: it needs "script", or "noScript" with the reason']);
+    expect(problems({ output: undefined })).toEqual(['B1: a script needs "run", the command, and "output", the file with what it printed']);
+    expect(problems({ run: "node other.mjs" })).toEqual(['B1: the command in "run" does not run evidence/scripts/B1.mjs']);
+    expect(problems({ evidence: ["evidence/b.png"] })).toEqual(["B1: evidence/b.png is not in the session folder"]);
+    expect(problems({ where: [] })).toEqual(['B1: a proved cause needs "where", the lines that decide it']);
+    for (const place of ["src/price.ts:3", "src/price.ts", "src/other.ts:1"]) expect(problems({ where: [place] })).toEqual([`B1: the code has no line ${place}`]);
+    expect(problems({ fixTest: undefined })).toEqual(['B1: a suggested fix needs "fixRisk" and "fixTest"']);
+    expect(problems({ fix: undefined })).toEqual(['B1: it needs "fix", or "noFix" with the reason']);
+    expect(problems({ actual: "Sent to ana.silva@company.com.br" })).toEqual(["B1: it has private data: email. Remove it first"]);
+  });
+
+  test("the page has the script and what it printed inside it, and does not call a guess a proof", () => {
+    const session = { product: "x", version: "1.0.0", commits: { base: "", branch: "abcdef1234" } } as Session;
+    const page = bugPage(session, bug, (file) => files[file] ?? null);
+    for (const text of ["console.log(1)", "BUG: expected $10, got $12", "node B1.mjs", "**Proved.**", "It was not applied"]) expect(page).toContain(text);
+    expect(bugPage(session, { ...bug, proved: undefined }, () => "")).toContain("**Probable, not proved.**");
+    expect(bugPage(session, { ...bug, script: undefined, noScript: "Only a person can say it" }, () => "")).toContain("There is no script. Only a person can say it");
+  });
+});
+
 describe("check of a document", () => {
   // Built from parts, so this file does not look like it has a real token.
   const token = ["ghp", "a1B2c3D4e5F6g7H8i9J0k1L2"].join("_");
@@ -314,6 +361,15 @@ test("a new skill file is on the board at the next visit, in the order of the wo
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("the sessions of this computer are listed from the newest, and a broken one is left out", async () => {
+  expect(await listSessions("tests/support/qa-sessions")).toEqual([
+    { folder: "qa-sessions/shop-1.1.0", title: "shop 1.1.0, from 2026-02-20", files: ["analysis.json", "session.json"] },
+    { folder: "qa-sessions/shop-1.0.0", title: "shop 1.0.0, from 2026-01-10", files: ["analysis.json", "plan.json", "session.json"] },
+  ]);
+  expect(await listSessions("tests/support")).toEqual([]);
+  expect(await listSessions("no-folder")).toEqual([]);
 });
 
 test("the board is off in the live site unless a setting turns it on", () => {
