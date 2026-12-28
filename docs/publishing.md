@@ -17,6 +17,7 @@
 | `OWNER_KEY` | At least 12 letters and numbers. The sign-in page is `/enter/<OWNER_KEY>` |
 | `NEXT_PUBLIC_REPO_URL` | Address of this repository |
 | `NEXT_PUBLIC_REPORT_URL` | Address of the GitHub Pages site |
+| `QA_BOARD` | `on` shows the [QA board](../qa-board/README.md) to every visitor. Without it, the address answers 404 |
 
 ## Variable in GitHub
 
