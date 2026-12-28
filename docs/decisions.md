@@ -32,9 +32,13 @@ A setting that turns defects on would put broken code in the live site, one wron
 
 They run after the merge and not in every pull request, because they need one machine for each defect.
 
-## The QA board is part of the app, but not of the live site
+## The QA board is part of the app
 
-The board uses the header, the colours and the fields of the app, so the two always look the same. Its skills are files in `qa-board/`, and other projects can install them without the app. The live site answers 404 for the board, because it is a tool for the analyst's computer.
+The board uses the header, the colours and the fields of the app, so the two always look the same. Its skills are files in `qa-board/`, and other projects can install them without the app.
+
+The live site shows it to everyone, so a colleague can try it without this project. It needs no sign-in, because the page only shows files of this public repository and writes a command. Each person's own Claude does the work, on their computer. The test sessions stay there too, so the live page has none to list.
+
+A copy of the project has no board on its live site until `QA_BOARD=on` is set.
 
 ## The owner's sign-in address is not in the code
 

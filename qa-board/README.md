@@ -13,11 +13,13 @@ AI skills for the work of a QA analyst, from the analysis of a branch to what wa
 
 ## See the board
 
+Open [assertyard.vercel.app/qa-board](https://assertyard.vercel.app/qa-board), or run it on your computer:
+
 ```bash
 npm run dev     # then open http://localhost:3000/qa-board
 ```
 
-The page reads these files at each visit. The live site does not have it, unless `QA_BOARD=on` is set there.
+The local page also lists your test sessions, to continue from one. The live page cannot see them, so there you give the link or the file.
 
 ## Use the skills
 
