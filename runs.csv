@@ -60,3 +60,4 @@ run_id,attempt,workflow,event,branch,commit,result,started_at,seconds
 52300767607,1,CI,pull_request,docs/board-on-live-site,54a7d97,success,2026-12-28T13:03:56Z,182
 52301461607,1,Smoke,deployment_status,main,6d99f79,success,2026-12-28T13:08:01Z,45
 52301387519,1,CI,push,main,6d99f79,success,2026-12-28T13:07:34Z,425
+53215501576,1,CI,pull_request,dependabot/npm_and_yarn/minor-39c2e9dcdc,1322086,success,2027-01-01T23:20:54Z,144
