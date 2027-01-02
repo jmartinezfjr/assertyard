@@ -14125,3 +14125,417 @@ run_id,attempt,level,file,test,result,milliseconds,retries
 53215501576,1,End to end,tests/e2e/users.spec.ts,"an admin gives access, changes the role and takes it away",passed,1369,0
 53215501576,1,End to end,tests/e2e/users.spec.ts,an admin cannot change their own access,passed,459,0
 53215501576,1,End to end,tests/e2e/version.spec.ts,every page shows which version is running,passed,261,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > accepts priceCents = 1,passed,7,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > accepts priceCents = 1000000,passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > accepts stock = 0,passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > accepts stock = 9999,passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > accepts name = ""a""",passed,1,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > accepts name = ""aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa""",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > accepts sku = ""ABC""",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > accepts sku = ""AAAAAAAAAAAAAAAAAAAA""",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = 0,passed,1,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = 1000001,passed,1,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = 10.5,passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > rejects priceCents = null,passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > rejects stock = -1,passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > rejects stock = 10000,passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > rejects name = """"",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > rejects name = "" """,passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > rejects name = undefined,passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > rejects name = ""aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa""",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > rejects sku = ""AB""",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > rejects sku = ""AAAAAAAAAAAAAAAAAAAAA""",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > rejects sku = ""key-001""",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > rejects category = ""Food""",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product rules > names every wrong field at once, including unknown ones",passed,1,0
+53304093817,1,Unit,src/contracts/index.test.ts,product rules > removes spaces around the name,passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,product query > fills in the defaults,passed,1,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product query > rejects {""page"":""0""}",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product query > rejects {""page"":""abc""}",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product query > rejects {""pageSize"":""51""}",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product query > rejects {""sort"":""color""}",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product query > rejects {""category"":""Food""}",passed,0,0
+53304093817,1,Unit,src/contracts/index.test.ts,"product query > rejects {""color"":""red""}",passed,0,0
+53304093817,1,Unit,src/contracts/openapi.test.ts,documents exactly the endpoints that exist,passed,5,0
+53304093817,1,Unit,src/contracts/openapi.test.ts,describes the product body with its limits,passed,31,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""19.99"" as 1999 cents",passed,2,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""0.01"" as 1 cents",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""5"" as 500 cents",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""5.5"" as 550 cents",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""10000.00"" as 1000000 cents",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > reads "" 12.30 "" as 1230 cents",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > reads ""0"" as 0 cents",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > rejects """"",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""abc""",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""-10""",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1.999""",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1,50""",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1e3""",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > rejects "".5""",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""5.""",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""$5""",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,"parsePrice > rejects ""1 000""",passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,showing prices > groups thousands and always shows two decimals,passed,0,0
+53304093817,1,Unit,src/lib/money.test.ts,showing prices > gives back the same value after a round trip through the form,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,adds up price times quantity,passed,3,0
+53304093817,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 49999 cents gets 0 off,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 50000 cents gets 2500 off,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 99999 cents gets 5000 off,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,volume discount > a subtotal of 100000 cents gets 10000 off,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,coupons > SAVE10 needs a subtotal of $100,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,coupons > NOPE does not exist,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,coupons > save10 does not exist,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,coupons > toString does not exist,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,coupons > __proto__ does not exist,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,coupons > 20000 cents with coupon SAVE10 gets 10%,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,coupons > 60000 cents with coupon null gets 5%,passed,1,0
+53304093817,1,Unit,src/lib/pricing.test.ts,coupons > 60000 cents with coupon SAVE10 gets 10%,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,coupons > 60000 cents with coupon FREESHIP gets 5%,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,coupons > 100000 cents with coupon SAVE10 gets 10%,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,shipping > 19999 cents with coupon null pays 1500,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,shipping > 20000 cents with coupon null pays 0,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,shipping > 20000 cents with coupon SAVE10 pays 1500,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,shipping > 100 cents with coupon FREESHIP pays 0,passed,0,0
+53304093817,1,Unit,src/lib/pricing.test.ts,"charges tax on goods and shipping, after the discount, rounding half a cent up",passed,1,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > pending to approved,passed,2,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > pending to rejected,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > pending to cancelled,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > pending to shipped,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > approved to approved,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > approved to rejected,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > approved to cancelled,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > approved to shipped,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > rejected to approved,passed,1,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > rejected to rejected,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > rejected to cancelled,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > rejected to shipped,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > cancelled to approved,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > cancelled to rejected,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > cancelled to cancelled,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > cancelled to shipped,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > shipped to approved,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > shipped to rejected,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > shipped to cancelled,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > shipped to shipped,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,order steps > depend on who is asking,passed,2,0
+53304093817,1,Unit,src/lib/rules.test.ts,changing a user > is allowed while another admin remains,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,changing a user > cannot leave the workspace without an active admin,passed,0,0
+53304093817,1,Unit,src/lib/rules.test.ts,"changing a user > cannot change your own access or the owner's, but names are free",passed,1,0
+53304093817,1,Unit,src/server/security.test.ts,passwords > accepts only the right password,passed,244,0
+53304093817,1,Unit,src/server/security.test.ts,"passwords > never stores the password, and salts each hash",passed,66,0
+53304093817,1,Unit,src/server/security.test.ts,passwords > rejects a damaged hash instead of crashing,passed,0,0
+53304093817,1,Unit,src/server/security.test.ts,session cookie > cannot be read by scripts and is sent only over HTTPS when the site uses it,passed,39,0
+53304093817,1,Unit,src/server/security.test.ts,searches for % and _ as normal characters,passed,1,0
+53304093817,1,Unit,tests/unit/changelog.test.ts,release notes > have only the text of the version,passed,3,0
+53304093817,1,Unit,tests/unit/changelog.test.ts,"release notes > a version without notes is refused: ""1.1""",passed,1,0
+53304093817,1,Unit,tests/unit/changelog.test.ts,"release notes > a version without notes is refused: ""2.0.0""",passed,0,0
+53304093817,1,Unit,tests/unit/changelog.test.ts,"release notes > a version without notes is refused: """"",passed,1,0
+53304093817,1,Unit,tests/unit/changelog.test.ts,"release notes > the version of the app is the newest one in the changelog, and each change is complete",passed,1,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > volume-limit still fits the code, and the code does not have it",passed,2,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > discounts-add-up still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > rounding-down still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > shipping-before-discount still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > ship-without-approval still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > stock-lost-on-cancel still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > stock-returned-twice still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > order-of-someone-else still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > product-of-another-workspace still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > viewer-acts-as-admin still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > sign-out-keeps-session still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > password-guessing still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > sign-ins-without-queue still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > cookie-readable still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > unknown-fields still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > search-wildcard still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > cart-ignores-stock still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > error-not-announced still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > low-contrast still fits the code, and the code does not have it",passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,known defects > each one has its own name,passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,known defects > a defect that no longer fits is refused,passed,1,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > the outcome names the tests that failed, by level",passed,1,0
+53304093817,1,Unit,tests/unit/defects.test.ts,known defects > a flaky test does not count as noticing,passed,4,0
+53304093817,1,Unit,tests/unit/defects.test.ts,known defects > the tests of the scripts do not count,passed,0,0
+53304093817,1,Unit,tests/unit/defects.test.ts,"known defects > a level that did not run is an error, not a pass",passed,0,0
+53304093817,1,Unit,tests/unit/history.test.ts,"test history > a run keeps its version, result and duration",passed,3,0
+53304093817,1,Unit,tests/unit/history.test.ts,test history > a run that has not finished is refused,passed,1,0
+53304093817,1,Unit,tests/unit/history.test.ts,test history > Vitest results become one row for each test,passed,1,0
+53304093817,1,Unit,tests/unit/history.test.ts,test history > Playwright results keep flaky tests and their retries,passed,0,0
+53304093817,1,Unit,tests/unit/history.test.ts,test history > results from before a repeated run are not counted twice,passed,1,0
+53304093817,1,Unit,tests/unit/history.test.ts,test history > new rows go to the end and the old ones stay the same,passed,1,0
+53304093817,1,Unit,tests/unit/history.test.ts,test history > a run is found by its number and attempt,passed,0,0
+53304093817,1,Unit,tests/unit/history.test.ts,"test history > commas, quotes and line breaks do not break the file",passed,0,0
+53304093817,1,Unit,tests/unit/history.test.ts,test history > a history with other columns is refused,passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > analyse-branch has its own name and a description that says when to use it,passed,3,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > check-document has its own name and a description that says when to use it,passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > learn-product has its own name and a description that says when to use it,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > plan-tests has its own name and a description that says when to use it,passed,2,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > product-assertyard has its own name and a description that says when to use it,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > test-version has its own name and a description that says when to use it,passed,3,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > analyse-branch has every section of the page and reads the rules of the team,passed,2,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > check-document has every section of the page and reads the rules of the team,passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > learn-product has every section of the page and reads the rules of the team,passed,2,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > plan-tests has every section of the page and reads the rules of the team,passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > test-version has every section of the page and reads the rules of the team,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"skills of the QA board > a skill with a missing part is refused, and the message names it",passed,2,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"skills of the QA board > a field has a note, and can be chosen from the sessions that have a file",passed,6,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,skills of the QA board > the command keeps a gap for each empty field and quotes a value with spaces,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"skills of the QA board > analyse-branch links only to files that exist, and its other files need no value from the skill",passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"skills of the QA board > check-document links only to files that exist, and its other files need no value from the skill",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"skills of the QA board > learn-product links only to files that exist, and its other files need no value from the skill",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"skills of the QA board > plan-tests links only to files that exist, and its other files need no value from the skill",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"skills of the QA board > product-assertyard links only to files that exist, and its other files need no value from the skill",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"skills of the QA board > test-version links only to files that exist, and its other files need no value from the skill",passed,2,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"link that opens a skill in the Claude app > carries the whole command and the folder, whatever they have",passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"knowledge of a product > product-assertyard has a source and a date in every fact, and the source exists",passed,2,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,knowledge of a product > a fact with no source or with a wrong date is refused,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,test session > a complete analysis and plan have no problems,passed,2,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"test session > every changed file needs an impact or a reason, and no other file can be used",passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,test session > a wrong field is named,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,test session > every impact and every item needs a test,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"test session > the plan says who tests each scenario, and why",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"test session > each scenario is in exactly one task: in its item, or in its module of the version",passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,test session > a change with no version number has no release task,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,test session > a question that no document answers is in the plan,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"test session > evidence and notes with private data are refused, and the message gives the line and not the value",passed,3,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"test session > a result needs evidence inside the folder, and a note when it did not pass",passed,2,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"test session > a result says if it was proved on the screen, with a picture, or why it was not",passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"test session > a result of the agent has its script, or why there is none",passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"test session > the results start with what was not proved on the screen, and show an earlier result",passed,2,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"test session > the last result counts, and the status says what is missing and for whom",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,end of a test session > every tested scenario needs a decision about its automation,passed,2,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"end of a test session > a script, a manual case and an existing test need what the next person will use",passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"end of a test session > the page has the script to automate, and the manual case with its steps and limits",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,end of a test session > a note for the documentation needs its proof,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,end of a test session > what was found while exploring is part of the plan,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,bug for a developer > every failure of the product needs a bug. One of the environment or of the test does not,passed,3,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,bug for a developer > what a developer cannot use is refused,passed,6,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"bug for a developer > the page has the script and what it printed inside it, and does not call a guess a proof",passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > finds a local path in ""Saved in C:\\Users\\ana\\report.pdf""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > finds a local path in ""Saved in D:/work/report.pdf""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > finds a local path in ""See /home/ana/report.pdf""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > finds a email in ""Sent to ana.silva@company.com.br""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > finds a password or token in ""Password: Abc12345""",passed,1,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > finds a password or token in ""| senha | x |\nsenha = segredo""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > finds a password or token in ""Used ghp_a1B2c3D4e5F6g7H8i9J0k1L2 in the call""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > finds a password or token in ""postgres://admin:hunter2@db:5432/app""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > finds a personal document in ""CPF 123.456.789-09""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > accepts ""Open https://assertyard.vercel.app/users/new and sign in""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > accepts ""Read docs/versions.md and src/lib/pricing.ts""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > accepts ""The account ana@example.com was used""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > accepts ""Password: required""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > accepts ""Password: whatever the person typed before""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > accepts ""password: ********""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > accepts ""postgres://postgres:***@localhost:5432/postgres""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"check of a document > accepts ""Version 1.2.3, ratio 10:30, time 12:45:00""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,check of a document > gives the line and never the value,passed,0,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"a new skill file is on the board at the next visit, in the order of the work",passed,20,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,"the sessions of this computer are listed from the newest, and a broken one is left out",passed,182,0
+53304093817,1,Unit,tests/unit/qa-board.test.ts,the board is off in the live site unless a setting turns it on,passed,0,0
+53304093817,1,Unit,tests/unit/qa-session.test.ts,"a finished analysis stays right when the branch receives more commits, and the status warns about them",passed,891,0
+53304093817,1,Unit,tests/unit/qa-session.test.ts,the status says the next step after every scenario has a result,passed,1070,0
+53304093817,1,Unit,tests/unit/qa-session.test.ts,"the product, the version and the folder are found from two branches",passed,604,0
+53304093817,1,Unit,tests/unit/qa-session.test.ts,"two folders of the project can be compared, and what is not in a commit is said",passed,328,0
+53304093817,1,Unit,tests/unit/qa-session.test.ts,"a wrong branch says what is wrong, and creates nothing",passed,550,0
+53304093817,1,Unit,tests/unit/qa-session.test.ts,"after an update, the new commits need an analysis too",passed,443,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,"what a person gives as a branch > reads ""main""",passed,4,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,"what a person gives as a branch > reads "" feature/prices """,passed,1,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,"what a person gives as a branch > reads ""\""C:\\my projects\\shop\""""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,"what a person gives as a branch > reads ""/home/ana/shop""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,"what a person gives as a branch > reads ""~/shop""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://github.com/shop/shop/tree/feature/prices,passed,1,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://github.com/shop/shop/pull/12/files,passed,1,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://github.com/shop/shop/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,passed,1,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://github.com/shop/shop/compare/main...feature/prices,passed,1,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://github.com/shop/shop/releases/tag/v1.0.0,passed,2,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://github.com/shop/shop,passed,1,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://dev.azure.com/shop/My%20Shop/_git/shop?version=GBfeature%2Fprices&_a=contents,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://dev.azure.com/shop/My%20Shop/_git/shop,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://gitlab.com/group/team/shop/-/tree/feature/prices?ref_type=heads,passed,1,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://gitlab.com/group/team/shop/-/merge_requests/7,passed,1,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > reads the link https://bitbucket.org/shop/shop/branch/feature/prices,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > a token inside a link is left out,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,"what a person gives as a branch > refuses """"",passed,1,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,"what a person gives as a branch > refuses ""--upload-pack=x""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,"what a person gives as a branch > refuses ""two words""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,"what a person gives as a branch > refuses ""ext::sh""",passed,1,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,"what a person gives as a branch > refuses ""file:///etc""",passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,what a person gives as a branch > a pull request that has no code behind its link says what to give,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,the same repository is found in all its addresses,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,a link to a file inside a branch still finds the branch,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,the version is found in package.json,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,the version is found in pyproject.toml,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,the version is found in pom.xml,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,the version is found in VERSION,passed,0,0
+53304093817,1,Unit,tests/unit/qa-source.test.ts,a name becomes a safe folder,passed,0,0
+53304093817,1,Integration,tests/integration/access.test.ts,"sessions > start, identify the user and end",passed,151,0
+53304093817,1,Integration,tests/integration/access.test.ts,sessions > store neither the token nor the password,passed,89,0
+53304093817,1,Integration,tests/integration/access.test.ts,sessions > block an account from one place after ten wrong passwords,passed,976,0
+53304093817,1,Integration,tests/integration/access.test.ts,sessions > check at most ten passwords that arrive at the same time,passed,746,0
+53304093817,1,Integration,tests/integration/access.test.ts,sessions > let every right password in when they arrive at the same time,passed,1346,0
+53304093817,1,Integration,tests/integration/access.test.ts,sessions > check at most 19 wrong passwords when the right one arrives with them,passed,459,0
+53304093817,1,Integration,tests/integration/access.test.ts,"sessions > say how long a blocked person waits, and block only that account",passed,496,0
+53304093817,1,Integration,tests/integration/access.test.ts,sessions > start the count again after the right password,passed,2478,0
+53304093817,1,Integration,tests/integration/access.test.ts,guests > get their own data for two hours after the last use,passed,45,0
+53304093817,1,Integration,tests/integration/access.test.ts,"guests > lose everything when the time is over, and only they do",passed,167,0
+53304093817,1,Integration,tests/integration/access.test.ts,"the owner is permanent, and a new password ends the old sessions",passed,266,0
+53304093817,1,Integration,tests/integration/access.test.ts,"users > can sign in after being created, and lose access at once when deactivated",passed,206,0
+53304093817,1,Integration,tests/integration/access.test.ts,users > belong to one workspace,passed,88,0
+53304093817,1,Integration,tests/integration/access.test.ts,users > never end without an admin when two admins remove each other at the same time,passed,118,0
+53304093817,1,Integration,tests/integration/database.test.ts,migrations > do nothing the second time,passed,5,0
+53304093817,1,Integration,tests/integration/database.test.ts,migrations > leave no trace when something fails halfway,passed,65,0
+53304093817,1,Integration,tests/integration/database.test.ts,products > go through their whole life,passed,52,0
+53304093817,1,Integration,tests/integration/database.test.ts,products > cannot be reached from another workspace,passed,63,0
+53304093817,1,Integration,tests/integration/database.test.ts,"products > need a unique SKU, but only inside the same workspace",passed,49,0
+53304093817,1,Integration,tests/integration/database.test.ts,"products > can be searched, filtered, sorted and paged",passed,53,0
+53304093817,1,Integration,tests/integration/database.test.ts,products > stop at the workspace limit,passed,44,0
+53304093817,1,Integration,tests/integration/database.test.ts,"the rate limit blocks the extra request, then opens again in the next window",passed,6,0
+53304093817,1,Integration,tests/integration/orders.test.ts,placing an order charges the quoted price and takes the stock,passed,76,0
+53304093817,1,Integration,tests/integration/orders.test.ts,"a failed order changes nothing, even when only its last product is missing",passed,54,0
+53304093817,1,Integration,tests/integration/orders.test.ts,two people cannot buy the last units,passed,54,0
+53304093817,1,Integration,tests/integration/orders.test.ts,"rejecting or cancelling returns the stock, and approving does not",passed,82,0
+53304093817,1,Integration,tests/integration/orders.test.ts,the stock is returned only once when two people reject at the same time,passed,65,0
+53304093817,1,Integration,tests/integration/orders.test.ts,a viewer cannot see the orders of other people,passed,52,0
+53304093817,1,Integration,tests/integration/orders.test.ts,an old order keeps its price and name after the product changes or is deleted,passed,57,0
+53304093817,1,API,tests/api/auth.spec.ts,health reports the app and the database,passed,71,0
+53304093817,1,API,tests/api/auth.spec.ts,"a new workspace has an admin, a viewer and an end date",passed,157,0
+53304093817,1,API,tests/api/auth.spec.ts,signing in gives a token and a protected cookie,passed,158,0
+53304093817,1,API,tests/api/auth.spec.ts,a wrong password and an unknown email get the same answer,passed,239,0
+53304093817,1,API,tests/api/auth.spec.ts,invalid credentials name the wrong fields,passed,21,0
+53304093817,1,API,tests/api/auth.spec.ts,the token stops working after signing out,passed,156,0
+53304093817,1,API,tests/api/auth.spec.ts,the OpenAPI file is public,passed,30,0
+53304093817,1,API,tests/api/auth.spec.ts,a guest gets in without an account and can change data,passed,81,0
+53304093817,1,API,tests/api/auth.spec.ts,another site cannot send changes from the visitor's browser,passed,14,0
+53304093817,1,API,tests/api/orders.spec.ts,an order goes from the customer to shipping,passed,311,0
+53304093817,1,API,tests/api/orders.spec.ts,"{""STO-003"":1} with coupon none costs 3163 cents",passed,186,0
+53304093817,1,API,tests/api/orders.spec.ts,"{""STO-003"":1} with coupon freeship costs 1468 cents",passed,177,0
+53304093817,1,API,tests/api/orders.spec.ts,"{""AUD-001"":1} with coupon SAVE10 costs 14915 cents",passed,166,0
+53304093817,1,API,tests/api/orders.spec.ts,"{""DSP-001"":2} with coupon none costs 70636 cents",passed,145,0
+53304093817,1,API,tests/api/orders.spec.ts,"{""DSP-001"":4} with coupon SAVE10 costs 133837 cents",passed,149,0
+53304093817,1,API,tests/api/orders.spec.ts,steps follow the rules of the order and of each role,passed,280,0
+53304093817,1,API,tests/api/orders.spec.ts,a viewer sees only their own orders,passed,264,0
+53304093817,1,API,tests/api/orders.spec.ts,invalid orders are refused,passed,183,0
+53304093817,1,API,tests/api/orders.spec.ts,orders need a session,passed,26,0
+53304093817,1,API,tests/api/practice.spec.ts,"the delay is the one requested, up to a limit",passed,521,0
+53304093817,1,API,tests/api/practice.spec.ts,status 200 is returned on request,passed,10,0
+53304093817,1,API,tests/api/practice.spec.ts,status 404 is returned on request,passed,8,0
+53304093817,1,API,tests/api/practice.spec.ts,status 418 is returned on request,passed,17,0
+53304093817,1,API,tests/api/practice.spec.ts,status 503 is returned on request,passed,10,0
+53304093817,1,API,tests/api/practice.spec.ts,"statuses without a body, and invalid ones",passed,25,0
+53304093817,1,API,tests/api/products.spec.ts,"an admin creates, reads, replaces and deletes a product",passed,164,0
+53304093817,1,API,tests/api/products.spec.ts,"the list is filtered, sorted and paged",passed,124,0
+53304093817,1,API,tests/api/products.spec.ts,an invalid query names the wrong parameter,passed,130,0
+53304093817,1,API,tests/api/products.spec.ts,permissions > GET /api/v1/products needs a session,passed,10,0
+53304093817,1,API,tests/api/products.spec.ts,permissions > POST /api/v1/products needs a session,passed,10,0
+53304093817,1,API,tests/api/products.spec.ts,permissions > POST /api/v1/products is forbidden to a viewer,passed,147,0
+53304093817,1,API,tests/api/products.spec.ts,permissions > GET /api/v1/products/{id} needs a session,passed,11,0
+53304093817,1,API,tests/api/products.spec.ts,permissions > PUT /api/v1/products/{id} needs a session,passed,22,0
+53304093817,1,API,tests/api/products.spec.ts,permissions > PUT /api/v1/products/{id} is forbidden to a viewer,passed,125,0
+53304093817,1,API,tests/api/products.spec.ts,permissions > DELETE /api/v1/products/{id} needs a session,passed,11,0
+53304093817,1,API,tests/api/products.spec.ts,permissions > DELETE /api/v1/products/{id} is forbidden to a viewer,passed,122,0
+53304093817,1,API,tests/api/products.spec.ts,permissions > an invalid token is refused,passed,11,0
+53304093817,1,API,tests/api/products.spec.ts,invalid input > wrong values are all reported and nothing is saved,passed,141,0
+53304093817,1,API,tests/api/products.spec.ts,invalid input > a repeated SKU is a conflict,passed,130,0
+53304093817,1,API,tests/api/products.spec.ts,invalid input > broken JSON is refused,passed,124,0
+53304093817,1,API,tests/api/products.spec.ts,invalid input > other content types are refused,passed,125,0
+53304093817,1,API,tests/api/products.spec.ts,invalid input > a huge body is refused,passed,123,0
+53304093817,1,API,tests/api/products.spec.ts,invalid input > an id that is not a UUID is not found,passed,133,0
+53304093817,1,API,tests/api/users.spec.ts,"a new user signs in, changes role and loses access",passed,285,0
+53304093817,1,API,tests/api/users.spec.ts,the rules that keep a workspace manageable,passed,197,0
+53304093817,1,API,tests/api/users.spec.ts,"a viewer cannot manage users, not even their own role",passed,134,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/ does not scroll sideways on a phone,passed,718,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/api-docs does not scroll sideways on a phone,passed,677,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/practice does not scroll sideways on a phone,passed,624,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/practice/sign-in does not scroll sideways on a phone,passed,658,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/practice/forms does not scroll sideways on a phone,passed,656,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/practice/buttons does not scroll sideways on a phone,passed,672,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/practice/dialogs does not scroll sideways on a phone,passed,633,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/practice/tables does not scroll sideways on a phone,passed,685,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/practice/drag-and-drop does not scroll sideways on a phone,passed,626,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/practice/waiting does not scroll sideways on a phone,passed,711,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/practice/frames does not scroll sideways on a phone,passed,872,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/practice/files does not scroll sideways on a phone,passed,646,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/qa-board does not scroll sideways on a phone,passed,685,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/qa-board/analyse-branch does not scroll sideways on a phone,passed,668,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/products does not scroll sideways on a phone,passed,630,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/orders does not scroll sideways on a phone,passed,580,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/orders/new does not scroll sideways on a phone,passed,566,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,/users does not scroll sideways on a phone,passed,557,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > / follows the accessibility rules,passed,1158,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /api-docs follows the accessibility rules,passed,1250,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice follows the accessibility rules,passed,893,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/sign-in follows the accessibility rules,passed,785,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/forms follows the accessibility rules,passed,1031,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/buttons follows the accessibility rules,passed,911,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/dialogs follows the accessibility rules,passed,898,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/tables follows the accessibility rules,passed,914,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/drag-and-drop follows the accessibility rules,passed,870,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/waiting follows the accessibility rules,passed,855,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/frames follows the accessibility rules,passed,2410,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /practice/files follows the accessibility rules,passed,827,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /qa-board follows the accessibility rules,passed,733,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /qa-board/analyse-branch follows the accessibility rules,passed,783,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /products follows the accessibility rules,passed,1181,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /orders follows the accessibility rules,passed,919,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /orders/new follows the accessibility rules,passed,1051,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > /users follows the accessibility rules,passed,972,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,light theme > a form with errors follows the accessibility rules,passed,1007,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > / follows the accessibility rules,passed,701,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /api-docs follows the accessibility rules,passed,861,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice follows the accessibility rules,passed,849,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/sign-in follows the accessibility rules,passed,770,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/forms follows the accessibility rules,passed,911,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/buttons follows the accessibility rules,passed,826,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/dialogs follows the accessibility rules,passed,855,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/tables follows the accessibility rules,passed,860,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/drag-and-drop follows the accessibility rules,passed,777,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/waiting follows the accessibility rules,passed,845,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/frames follows the accessibility rules,passed,2313,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /practice/files follows the accessibility rules,passed,700,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /qa-board follows the accessibility rules,passed,857,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /qa-board/analyse-branch follows the accessibility rules,passed,922,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /products follows the accessibility rules,passed,1280,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /orders follows the accessibility rules,passed,1061,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /orders/new follows the accessibility rules,passed,1241,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > /users follows the accessibility rules,passed,1093,0
+53304093817,1,End to end,tests/e2e/accessibility.spec.ts,dark theme > a form with errors follows the accessibility rules,passed,1139,0
+53304093817,1,End to end,tests/e2e/orders.spec.ts,"a customer buys with a coupon, and an admin approves and ships",passed,1708,0
+53304093817,1,End to end,tests/e2e/orders.spec.ts,rejecting needs a reason and returns the stock,passed,1114,0
+53304093817,1,End to end,tests/e2e/orders.spec.ts,the cart respects stock and coupon rules,passed,955,0
+53304093817,1,End to end,tests/e2e/orders.spec.ts,someone else buys the last unit first,passed,1081,0
+53304093817,1,End to end,tests/e2e/orders.spec.ts,an admin who decides late sees what already happened,passed,1226,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,buttons and keys,passed,802,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,dialogs and tabs,passed,4141,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,tables,passed,456,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,drag and drop,passed,352,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,waiting,passed,3107,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,files,passed,595,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,forms > registration,passed,799,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,forms > other controls,passed,469,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,forms > city with suggestions,passed,483,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,frames > three layers,passed,538,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,frames > slow content,passed,2401,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,frames > a reload in the middle,passed,1892,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,frames > two that look the same,passed,466,0
+53304093817,1,End to end,tests/e2e/practice.spec.ts,"frames > shadow DOM, with and without a frame",passed,797,0
+53304093817,1,End to end,tests/e2e/products.spec.ts,"an admin creates, edits and deletes a product",passed,1052,0
+53304093817,1,End to end,tests/e2e/products.spec.ts,the form explains each mistake and keeps what was typed,passed,864,0
+53304093817,1,End to end,tests/e2e/products.spec.ts,"a server failure is shown, and trying again works",passed,893,0
+53304093817,1,End to end,tests/e2e/products.spec.ts,"products can be searched, sorted and paged",passed,1102,0
+53304093817,1,End to end,tests/e2e/products.spec.ts,a viewer sees products but no way to change them,passed,973,0
+53304093817,1,End to end,tests/e2e/qa-board.spec.ts,the board shows every skill in the stage of its work,passed,518,0
+53304093817,1,End to end,tests/e2e/qa-board.spec.ts,"the command is built from two branches, and copied",passed,687,0
+53304093817,1,End to end,tests/e2e/qa-board.spec.ts,an unknown skill is not found,passed,398,0
+53304093817,1,End to end,tests/e2e/qa-board.spec.ts,"opening a skill in the Claude app > waits until nothing is missing, and sends the folder of the project by itself",passed,755,0
+53304093817,1,End to end,tests/e2e/qa-board.spec.ts,"opening a skill in the Claude app > offers the analyses of this computer, the newest first, or a link",passed,696,0
+53304093817,1,End to end,tests/e2e/qa-board.spec.ts,"opening a skill in the Claude app > offers only the sessions with a plan, and remembers where the version is running",passed,674,0
+53304093817,1,End to end,tests/e2e/sign-in.spec.ts,a visitor starts working without seeing a sign-in screen,passed,630,0
+53304093817,1,End to end,tests/e2e/sign-in.spec.ts,"a guest keeps the changes after a reload, and starts over on request",passed,1006,0
+53304093817,1,End to end,tests/e2e/sign-in.spec.ts,an ended session is explained instead of losing data silently,passed,615,0
+53304093817,1,End to end,tests/e2e/sign-in.spec.ts,practice accounts sign in and out,passed,918,0
+53304093817,1,End to end,tests/e2e/sign-in.spec.ts,a failed sign-in explains why,passed,662,0
+53304093817,1,End to end,tests/e2e/sign-in.spec.ts,"a person who makes mistakes still enters, and enters again after signing out",passed,1609,0
+53304093817,1,End to end,tests/e2e/sign-in.spec.ts,"a blocked person reads how long to wait, and that the password is not the problem",passed,1031,0
+53304093817,1,End to end,tests/e2e/sign-in.spec.ts,the owner's page exists only at its secret address,passed,493,0
+53304093817,1,End to end,tests/e2e/users.spec.ts,"an admin gives access, changes the role and takes it away",passed,1732,0
+53304093817,1,End to end,tests/e2e/users.spec.ts,an admin cannot change their own access,passed,565,0
+53304093817,1,End to end,tests/e2e/version.spec.ts,every page shows which version is running,passed,324,0
