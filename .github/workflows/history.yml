@@ -62,7 +62,9 @@ jobs:
               git worktree add --orphan -B test-history history
             fi
             node scripts/record-run.ts run.json artifacts history
-            git -C history add runs.csv tests.csv
+            # Vercel reads its settings from each branch. Without this file it tries to deploy the data, and fails.
+            cp vercel.json history/
+            git -C history add runs.csv tests.csv vercel.json
             if git -C history diff --cached --quiet; then exit 0; fi
             git -C history commit --quiet --message "Add run $RUN_ID"
             if git -C history push origin HEAD:refs/heads/test-history; then exit 0; fi

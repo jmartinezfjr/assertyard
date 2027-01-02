@@ -47,3 +47,5 @@ One row for each test in each run. `run_id` and `attempt` point to `runs.csv`.
 `.github/workflows/history.yml` starts when CI or Smoke ends. It downloads the results of that run, and `scripts/record-run.ts` adds the rows. It is separate from CI because it needs permission to write to the repository, and code from a pull request must never have that permission.
 
 To add an older run, start **Test history** by hand with the number of the run. GitHub keeps the results for 90 days. A run that is already there is not added again.
+
+The branch also has a copy of `vercel.json`, which tells Vercel not to deploy it.
